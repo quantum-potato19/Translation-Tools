@@ -304,6 +304,12 @@ function registerContextMenus() {
         contexts: ['selection']
       });
 
+      chrome.contextMenus.create({
+        id: 'translateCurrentPage',
+        title: '翻译当前页面',
+        contexts: ['page', 'frame', 'selection', 'link']
+      });
+
       if (settings.pdfContextMenu !== false) {
         chrome.contextMenus.create({
           id: 'openPdfInExtension',
@@ -406,6 +412,28 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
           });
         } else {
           openPopupFallback(info.selectionText);
+        }
+      }
+    });
+  } else if (info.menuItemId === 'translateCurrentPage' && tab && tab.id) {
+    chrome.tabs.sendMessage(tab.id, { action: 'togglePageBilingualTranslate' }, () => {
+      if (chrome.runtime.lastError) {
+        const canInject = tab.url &&
+          !tab.url.startsWith('chrome://') &&
+          !tab.url.startsWith('edge://') &&
+          !tab.url.startsWith('about:') &&
+          !tab.url.startsWith('chrome-extension://');
+        if (chrome.scripting && chrome.scripting.executeScript && canInject) {
+          chrome.scripting.executeScript({
+            target: { tabId: tab.id },
+            files: ['content.js']
+          }).then(() => {
+            setTimeout(() => {
+              chrome.tabs.sendMessage(tab.id, { action: 'togglePageBilingualTranslate' }, () => {
+                void chrome.runtime.lastError;
+              });
+            }, 80);
+          }).catch(() => {});
         }
       }
     });

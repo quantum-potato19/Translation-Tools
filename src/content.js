@@ -6,6 +6,7 @@ import {
   detectTtsLang,
   escapeHtml
 } from './shared/constants.js';
+import { createPageTranslator } from './shared/page_translator.js';
 
 (function () {
   // 清理上一实例（若存在热重载或重新注入情况）
@@ -462,6 +463,87 @@ import {
       opacity: 0.95;
     }
 
+    /* 整页双语翻译悬浮控制胶囊 */
+    .page-trans-bar {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 10001;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      color: #1c1c1e;
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .page-trans-status {
+      font-weight: 500;
+      color: #3a3a3c;
+      white-space: nowrap;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-trans-select {
+      background: rgba(0, 0, 0, 0.05);
+      border: none;
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-size: 11.5px;
+      color: #1c1c1e;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      max-width: 84px;
+    }
+
+    .page-trans-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(0, 122, 255, 0.12);
+      color: #007aff;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .page-trans-btn:hover {
+      background: rgba(0, 122, 255, 0.2);
+    }
+
+    .page-trans-close {
+      border: none;
+      background: transparent;
+      color: #8e8e93;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      padding: 0;
+    }
+
+    .page-trans-close:hover {
+      background: rgba(0, 0, 0, 0.06);
+      color: #1c1c1e;
+    }
+
     /* 深色模式适配 */
     @media (prefers-color-scheme: dark) {
       .ios-panel {
@@ -513,6 +595,31 @@ import {
       .modal-btn {
         background: rgba(255, 255, 255, 0.08);
         color: #f2f2f7;
+      }
+      .page-trans-bar {
+        background: rgba(30, 30, 32, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #f2f2f7;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      }
+      .page-trans-status {
+        color: #e5e5ea;
+      }
+      .page-trans-select {
+        background: rgba(255, 255, 255, 0.12);
+        color: #f2f2f7;
+      }
+      .page-trans-select option {
+        background: #2c2c2e;
+        color: #f2f2f7;
+      }
+      .page-trans-btn {
+        background: rgba(10, 132, 255, 0.24);
+        color: #60a5fa;
+      }
+      .page-trans-close:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
       }
     }
   `;
@@ -582,6 +689,14 @@ import {
       </div>
     </div>
 
+    <div id="page-trans-bar" class="page-trans-bar hidden">
+      <img src="${brandLogoUrl}" width="16" height="16" alt="logo" style="border-radius:4px; display:block; flex-shrink:0;" />
+      <span id="page-trans-status" class="page-trans-status">准备就绪</span>
+      <select id="page-trans-lang" class="page-trans-select" title="切换整页目标语言"></select>
+      <button id="page-trans-toggle-btn" type="button" class="page-trans-btn">隐藏译文</button>
+      <button id="page-trans-close-btn" type="button" class="page-trans-close" title="还原原文并退出">✕</button>
+    </div>
+
     <div id="pdf-modal" class="ios-modal hidden">
       <div class="modal-overlay" id="pdf-modal-overlay"></div>
       <div class="modal-box">
@@ -615,6 +730,11 @@ import {
   const panelStarBtn = shadowRoot.getElementById('panel-star-btn');
   const panelBilingualBtn = shadowRoot.getElementById('panel-bilingual-btn');
   const dragHandle = shadowRoot.getElementById('panel-drag-handle');
+  const pageTransBar = shadowRoot.getElementById('page-trans-bar');
+  const pageTransStatus = shadowRoot.getElementById('page-trans-status');
+  const pageTransLang = shadowRoot.getElementById('page-trans-lang');
+  const pageTransToggleBtn = shadowRoot.getElementById('page-trans-toggle-btn');
+  const pageTransCloseBtn = shadowRoot.getElementById('page-trans-close-btn');
 
   const pdfModal = shadowRoot.getElementById('pdf-modal');
   const pdfLinkDisplay = shadowRoot.getElementById('pdf-link-display');
@@ -655,6 +775,16 @@ import {
       if (currentSelectedText) {
         doTranslation(currentSelectedText, panelEngineSelect.value, panelTargetLang.value, panelModelSelect.value);
       }
+    });
+  }
+
+  // 填充整页双语目标语言下拉
+  if (pageTransLang) {
+    LANGUAGES.forEach(l => {
+      const opt = document.createElement('option');
+      opt.value = l.code;
+      opt.textContent = l.label;
+      pageTransLang.appendChild(opt);
     });
   }
 
@@ -910,6 +1040,13 @@ import {
     setTimeout(() => {
       const selection = window.getSelection();
       if (!selection || selection.rangeCount === 0) return;
+
+      // 划选复制注入的网页双语译文时，不弹出划词悬浮图标
+      const anchorEl = selection.anchorNode?.nodeType === 1 ? selection.anchorNode : selection.anchorNode?.parentElement;
+      const focusEl = selection.focusNode?.nodeType === 1 ? selection.focusNode : selection.focusNode?.parentElement;
+      if (anchorEl?.closest?.('[data-tfy-trans="1"]') && focusEl?.closest?.('[data-tfy-trans="1"]')) {
+        return;
+      }
 
       const { text, context } = extractCleanSelectedTextAndContext(selection);
 
@@ -1373,6 +1510,105 @@ import {
     });
   });
 
+  // 整页双语对照翻译控制器与悬浮胶囊状态同步
+  const pageTranslator = createPageTranslator({
+    getConfig: () => new Promise((resolve) => {
+      chrome.storage.local.get({
+        defaultEngine: 'google',
+        defaultTargetLang: 'zh-CN',
+        translationPersona: DEFAULT_PERSONA,
+        glmActiveModel: 'glm-4-flash',
+        geminiActiveModel: 'gemini-2.0-flash',
+        deepseekActiveModel: 'deepseek-chat'
+      }, (res) => {
+        const eng = res.defaultEngine || 'google';
+        const activeModel = eng === 'glm'
+          ? res.glmActiveModel
+          : (eng === 'gemini' ? res.geminiActiveModel : (eng === 'deepseek' ? res.deepseekActiveModel : ''));
+        resolve({
+          engine: eng,
+          model: activeModel || '',
+          targetLang: res.defaultTargetLang || 'zh-CN',
+          persona: res.translationPersona || DEFAULT_PERSONA
+        });
+      });
+    }),
+    requestBatch: ({ items, engine, model, targetLang, persona }) => new Promise((resolve, reject) => {
+      chrome.runtime.sendMessage({
+        action: 'translateBatch',
+        items,
+        engine,
+        model,
+        targetLang,
+        persona
+      }, (response) => {
+        if (chrome.runtime.lastError) {
+          reject(new Error(chrome.runtime.lastError.message));
+        } else if (!response || !response.success) {
+          reject(new Error((response && response.error) || '页面批量翻译请求失败'));
+        } else {
+          resolve(response.translations || []);
+        }
+      });
+    }),
+    onStateChange: (state) => {
+      if (!pageTransBar) return;
+      pageTransBar.classList.toggle('hidden', !state.active);
+      if (!state.active) return;
+
+      if (pageTransLang && state.targetLang && pageTransLang.value !== state.targetLang) {
+        pageTransLang.value = state.targetLang;
+      }
+
+      if (pageTransToggleBtn) {
+        pageTransToggleBtn.textContent = state.visible ? '隐藏译文' : '显示译文';
+      }
+
+      if (pageTransStatus) {
+        if (state.fatalError) {
+          pageTransStatus.style.color = '#ef4444';
+          pageTransStatus.textContent = `已暂停: ${state.fatalError}`;
+          pageTransStatus.title = state.fatalError;
+        } else if (!state.visible) {
+          pageTransStatus.style.color = '';
+          pageTransStatus.textContent = '译文已隐藏';
+          pageTransStatus.title = '';
+        } else if (state.translating) {
+          pageTransStatus.style.color = '';
+          pageTransStatus.textContent = `翻译中 ${state.translatedCount}/${state.totalCount}`;
+          pageTransStatus.title = '';
+        } else {
+          pageTransStatus.style.color = '';
+          const suffix = state.failedCount > 0 ? ` (${state.failedCount}段失败)` : '';
+          pageTransStatus.textContent = `双语已开启 (${state.translatedCount}段)${suffix}`;
+          pageTransStatus.title = '';
+        }
+      }
+    }
+  });
+
+  if (pageTransToggleBtn) {
+    pageTransToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const st = pageTranslator.getState();
+      pageTranslator.setVisible(!st.visible);
+    });
+  }
+
+  if (pageTransLang) {
+    pageTransLang.addEventListener('change', (e) => {
+      e.stopPropagation();
+      pageTranslator.start({ targetLang: pageTransLang.value });
+    });
+  }
+
+  if (pageTransCloseBtn) {
+    pageTransCloseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pageTranslator.restore();
+    });
+  }
+
   // 右键菜单唤起监听
   const messageListener = (message, sender, sendResponse) => {
     if (message.action === 'showSelectionTranslatePopup') {
@@ -1382,6 +1618,9 @@ import {
       getSettings((settings) => {
         showPanel(x, y, message.text, settings.defaultEngine, settings.defaultTargetLang);
       });
+      sendResponse({ status: 'ok' });
+    } else if (message.action === 'togglePageBilingualTranslate') {
+      pageTranslator.toggle();
       sendResponse({ status: 'ok' });
     }
   };
@@ -1496,6 +1735,7 @@ import {
 
   // 实例清理钩子 (支持插件热重载与无刷新重注，彻底移除全部事件与 Storage 监听器)
   window.__iosTranslateCleanup = () => {
+    try { pageTranslator.destroy(); } catch (e) {}
     try { host.remove(); } catch (e) {}
     document.removeEventListener('mouseup', handleMouseUp);
     document.removeEventListener('mousedown', handleMouseDown);
