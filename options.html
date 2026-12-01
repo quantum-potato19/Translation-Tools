@@ -14,12 +14,30 @@
         <h2>Translate FY</h2>
       </div>
       <nav class="sidebar-menu">
-        <a href="#general" class="menu-item active" data-tab="general" data-i18n="opt.nav.general">通用设置</a>
-        <a href="#engines" class="menu-item" data-tab="engines" data-i18n="opt.nav.engines">翻译引擎</a>
-        <a href="#glossary" class="menu-item" data-tab="glossary" data-i18n="opt.nav.glossary">自定义术语表</a>
-        <a href="#pdf-settings" class="menu-item" data-tab="pdf-settings" data-i18n="opt.nav.pdf">PDF 阅读器</a>
-        <a href="#storage" class="menu-item" data-tab="storage" data-i18n="opt.nav.storage">存储空间管理</a>
-        <a href="#about" class="menu-item" data-tab="about" data-i18n="opt.nav.about">关于</a>
+        <a href="#general" class="menu-item active" data-tab="general">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span data-i18n="opt.nav.general">通用设置</span>
+        </a>
+        <a href="#engines" class="menu-item" data-tab="engines">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 9h2M2 15h2M20 9h2M20 15h2"></path></svg>
+          <span data-i18n="opt.nav.engines">翻译引擎</span>
+        </a>
+        <a href="#glossary" class="menu-item" data-tab="glossary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          <span data-i18n="opt.nav.glossary">自定义术语表</span>
+        </a>
+        <a href="#pdf-settings" class="menu-item" data-tab="pdf-settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          <span data-i18n="opt.nav.pdf">PDF 阅读器</span>
+        </a>
+        <a href="#storage" class="menu-item" data-tab="storage">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+          <span data-i18n="opt.nav.storage">存储空间管理</span>
+        </a>
+        <a href="#about" class="menu-item" data-tab="about">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <span data-i18n="opt.nav.about">关于</span>
+        </a>
       </nav>
     </aside>
 
@@ -145,9 +163,9 @@
               </div>
             </div>
             <input type="password" id="glm-api-key" placeholder="输入智谱 API Key (4 / 4.5 / 4.7 / 4.6V Flash 官方模型免费)" data-i18n-placeholder="opt.engines.glmPlaceholder" class="ios-input" style="margin-bottom: 8px;">
-            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
-              <span style="font-size: 13px; color: #8e8e93; min-width: 65px;" data-i18n="opt.engines.defaultModel">默认模型:</span>
-              <select id="glm-model" class="ios-select" style="flex: 1;">
+            <div class="engine-model-row">
+              <span class="engine-model-label" data-i18n="opt.engines.defaultModel">默认模型:</span>
+              <select id="glm-model" class="ios-select">
                 <option value="glm-4-flash">glm-4-flash (官方免费·推荐)</option>
                 <option value="glm-4.5-flash">glm-4.5-flash (官方免费·高性能)</option>
                 <option value="glm-4.7-flash">glm-4.7-flash (官方免费·强推理)</option>
@@ -213,17 +231,17 @@
         <div class="ios-card" style="padding: 16px;">
           <!-- 统计指标网格 -->
           <div class="token-metrics-grid">
-            <div style="background: rgba(0,122,255,0.06); border: 1px solid rgba(0,122,255,0.15); border-radius: 10px; padding: 12px 14px;">
-              <span style="font-size: 12px; color: #007AFF; font-weight: 500;" data-i18n="opt.token.todayTokens">今日 Token 消耗</span>
-              <div id="token-stat-today-tokens" style="font-size: 20px; font-weight: 700; color: #1c1c1e; margin-top: 4px;">0</div>
+            <div class="token-stat-card blue">
+              <span style="font-size: 12px; color: #007AFF; font-weight: 600;" data-i18n="opt.token.todayTokens">今日 Token 消耗</span>
+              <div id="token-stat-today-tokens" style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 4px;">0</div>
             </div>
-            <div style="background: rgba(52,199,89,0.06); border: 1px solid rgba(52,199,89,0.15); border-radius: 10px; padding: 12px 14px;">
-              <span style="font-size: 12px; color: #34C759; font-weight: 500;" data-i18n="opt.token.todayCalls">今日 AI 调用次数</span>
-              <div id="token-stat-today-calls" style="font-size: 20px; font-weight: 700; color: #1c1c1e; margin-top: 4px;">0 次</div>
+            <div class="token-stat-card green">
+              <span style="font-size: 12px; color: #16a34a; font-weight: 600;" data-i18n="opt.token.todayCalls">今日 AI 调用次数</span>
+              <div id="token-stat-today-calls" style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 4px;">0 次</div>
             </div>
-            <div style="background: rgba(88,86,214,0.06); border: 1px solid rgba(88,86,214,0.15); border-radius: 10px; padding: 12px 14px;">
-              <span style="font-size: 12px; color: #5856D6; font-weight: 500;" data-i18n="opt.token.totalTokens">累计总消耗 Tokens</span>
-              <div id="token-stat-total-tokens" style="font-size: 20px; font-weight: 700; color: #1c1c1e; margin-top: 4px;">0</div>
+            <div class="token-stat-card indigo">
+              <span style="font-size: 12px; color: #5856D6; font-weight: 600;" data-i18n="opt.token.totalTokens">累计总消耗 Tokens</span>
+              <div id="token-stat-total-tokens" style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 4px;">0</div>
             </div>
           </div>
 
@@ -244,16 +262,16 @@
           </div>
 
           <!-- 阈值安全控制 -->
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
-            <div>
-              <label for="token-warn-limit-input" style="display: block; font-size: 12.5px; font-weight: 500; color: #1c1c1e; margin-bottom: 4px;" data-i18n="opt.token.warnLabel">每日用量桌面预警阈值</label>
+          <div class="token-limits-grid">
+            <div class="token-limit-field">
+              <label for="token-warn-limit-input" class="token-limit-label" data-i18n="opt.token.warnLabel">每日用量桌面预警阈值</label>
               <input type="number" id="token-warn-limit-input" min="0" step="5000" class="ios-input" placeholder="例如 50000 (填 0 禁用)" data-i18n-placeholder="opt.token.warnPh">
-              <span style="font-size: 11px; color: #8e8e93;" data-i18n="opt.token.warnHint">达到此数值时发送桌面通知，填 0 禁用预警</span>
+              <span class="token-limit-hint" data-i18n="opt.token.warnHint">达到此数值时发送桌面通知，填 0 禁用预警</span>
             </div>
-            <div>
-              <label for="token-hard-limit-input" style="display: block; font-size: 12.5px; font-weight: 500; color: #1c1c1e; margin-bottom: 4px;" data-i18n="opt.token.hardLabel">每日硬限制熔断保护阈值</label>
+            <div class="token-limit-field">
+              <label for="token-hard-limit-input" class="token-limit-label" data-i18n="opt.token.hardLabel">每日硬限制熔断保护阈值</label>
               <input type="number" id="token-hard-limit-input" min="0" step="10000" class="ios-input" placeholder="例如 200000 (填 0 禁用)" data-i18n-placeholder="opt.token.hardPh">
-              <span style="font-size: 11px; color: #8e8e93;" data-i18n="opt.token.hardHint">达到此数值自动拦截后续 AI 请求以防超额，填 0 禁用</span>
+              <span class="token-limit-hint" data-i18n="opt.token.hardHint">达到此数值自动拦截后续 AI 请求以防超额，填 0 禁用</span>
             </div>
           </div>
 
@@ -278,11 +296,11 @@
         <!-- 添加词条卡片 -->
         <div class="ios-card" style="padding: 16px;">
           <h3 style="margin: 0 0 12px 0; font-size: 15px; font-weight: 600;" data-i18n="opt.glossary.addTitle">添加新术语</h3>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+          <div class="glossary-form-grid-2">
             <input type="text" id="glossary-add-term" placeholder="英文原词 (如 CRISPR-Cas9)" data-i18n-placeholder="opt.glossary.termPh" class="ios-input">
             <input type="text" id="glossary-add-zh" placeholder="规范中文译名 (如 规律间隔短回文重复序列系统)" data-i18n-placeholder="opt.glossary.zhPh" class="ios-input">
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+          <div class="glossary-form-grid-3">
             <input type="text" id="glossary-add-abbr" placeholder="缩写 (选填，如 WT)" data-i18n-placeholder="opt.glossary.abbrPh" class="ios-input">
             <input type="text" id="glossary-add-note" placeholder="学术定名备注 (选填)" data-i18n-placeholder="opt.glossary.notePh" class="ios-input">
             <select id="glossary-add-persona" class="ios-select">
@@ -298,12 +316,12 @@
 
         <!-- 术语列表与导入导出 -->
         <div class="ios-card" style="margin-top: 16px; padding: 16px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-weight: 600; font-size: 15px;"><span data-i18n="opt.glossary.savedTitle">已保存术语</span> (<span id="glossary-count">0</span>)</span>
-              <input type="text" id="glossary-search" placeholder="搜索已存术语..." data-i18n-placeholder="opt.glossary.searchSavedPh" class="ios-input" style="width: 200px; padding: 6px 10px; font-size: 12px;">
+          <div class="glossary-toolbar">
+            <div class="glossary-toolbar-left">
+              <span style="font-weight: 600; font-size: 15px; white-space: nowrap;"><span data-i18n="opt.glossary.savedTitle">已保存术语</span> (<span id="glossary-count">0</span>)</span>
+              <input type="text" id="glossary-search" placeholder="搜索已存术语..." data-i18n-placeholder="opt.glossary.searchSavedPh" class="ios-input" style="width: 200px; height: 32px; font-size: 12px;">
             </div>
-            <div style="display: flex; gap: 6px;">
+            <div class="glossary-toolbar-actions">
               <button type="button" id="glossary-import-btn" class="ios-button secondary-btn" style="padding: 5px 12px; font-size: 12px;" data-i18n="opt.glossary.importBtn">导入 JSON / CSV</button>
               <input type="file" id="glossary-file-input" accept=".json,.csv" style="display: none;">
               <button type="button" id="glossary-export-json-btn" class="ios-button secondary-btn" style="padding: 5px 12px; font-size: 12px;" data-i18n="opt.glossary.exportJsonBtn">导出 JSON</button>
@@ -332,20 +350,20 @@
 
         <!-- 内置权威科研词典只读浏览器 -->
         <div class="ios-card" style="margin-top: 16px; padding: 16px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+          <div class="builtin-glossary-header">
             <div>
               <div style="font-weight: 600; font-size: 15px; color: #1c1c1e;" data-i18n="opt.glossary.builtinTitle">内置权威科研词典查询（只读）</div>
               <p style="margin: 4px 0 0; font-size: 12px; color: #636366;">
                 <span data-i18n="opt.glossary.builtinPrefix">展示当前内置学科术语映射表，当前匹配</span> <span id="builtin-glossary-count">0</span> <span data-i18n="opt.glossary.builtinSuffix">条（最多预览 60 条）</span>
               </p>
             </div>
-            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-              <select id="builtin-glossary-persona" class="ios-select" style="min-width: 130px;">
+            <div class="builtin-glossary-controls">
+              <select id="builtin-glossary-persona" class="ios-select">
                 <option value="all" data-i18n="opt.glossary.builtinAll">全部学科</option>
                 <option value="biochem" data-i18n="opt.glossary.builtinBiochem">生化 / 化学</option>
                 <option value="economics" data-i18n="opt.glossary.builtinEconomics">经济 / 金融</option>
               </select>
-              <input id="builtin-glossary-search" type="text" class="ios-input" placeholder="搜索英文术语、中文译名或缩写..." data-i18n-placeholder="opt.glossary.builtinSearchPh" style="width: 220px;" />
+              <input id="builtin-glossary-search" type="text" class="ios-input" placeholder="搜索英文术语、中文译名或缩写..." data-i18n-placeholder="opt.glossary.builtinSearchPh" />
             </div>
           </div>
           <div class="storage-table-wrapper" style="max-height: 320px; overflow-y: auto;">
@@ -605,12 +623,12 @@
         <input type="text" id="modal-custom-alias" placeholder="例如: DeepSeek - V3 (选填，多选时自动按前缀生成)" data-i18n-placeholder="opt.modal.aliasPh" class="ios-input">
       </div>
 
-      <div style="display: flex; gap: 10px; margin-top: 6px;">
-        <button type="button" id="modal-test-btn" class="modal-btn secondary" style="flex: 1; padding: 11px; border-radius: 12px; font-weight: 600; cursor: pointer; border: 1px solid #d1d5db; background: #f8fafc; color: #374151; display: flex; align-items: center; justify-content: center; gap: 6px;">
+      <div class="modal-footer-actions">
+        <button type="button" id="modal-test-btn" class="modal-btn secondary modal-action-test">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
           <span data-i18n="opt.modal.testBtn">测试连接</span>
         </button>
-        <button id="modal-save-btn" class="modal-btn primary" style="flex: 2; padding: 11px; border-radius: 12px; font-weight: 600; cursor: pointer; border: none; color: white; background: linear-gradient(135deg, #0A84FF, #5E5CE6);" data-i18n="opt.modal.saveBtn">保存并添加模型</button>
+        <button id="modal-save-btn" class="modal-btn primary modal-action-save" data-i18n="opt.modal.saveBtn">保存并添加模型</button>
       </div>
       <div id="modal-test-status" class="modal-status-banner hidden"></div>
     </div>

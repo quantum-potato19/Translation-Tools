@@ -617,14 +617,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     customModels.forEach(m => {
       const item = document.createElement('div');
-      item.style.display = 'flex';
-      item.style.justifyContent = 'space-between';
-      item.style.alignItems = 'center';
-      item.style.background = 'rgba(0,0,0,0.02)';
-      item.style.padding = '10px 14px';
-      item.style.borderRadius = '10px';
-      item.style.fontSize = '13.5px';
-      item.style.border = '1px solid rgba(0,0,0,0.03)';
+      item.className = 'custom-model-item';
       
       const safeName = escapeHtml(m.name);
       const safeModelName = escapeHtml(m.modelName);
@@ -633,12 +626,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const testLabel = currentUiLang === 'en' ? 'Test' : '测试';
       const delLabel = currentUiLang === 'en' ? 'Delete' : '删除';
       item.innerHTML = `
-        <div style="display:flex; flex-direction:column; gap:2px;">
-          <span style="font-weight:600; color:#1c1c1e;">${safeName} <span style="font-size:10.5px; font-weight:normal; background:rgba(0,122,255,0.1); color:#007AFF; padding:1px 6px; border-radius:4px; margin-left:4px;">${safeModelName}</span></span>
-          <span style="font-size:11.5px; color:#8e8e93; font-family:monospace; max-width: 320px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${safeEndpoint}</span>
-          <span class="custom-item-status" style="font-size:11px; margin-top:2px;"></span>
+        <div class="custom-model-meta">
+          <div class="custom-model-head">
+            <span class="custom-model-name">${safeName}</span>
+            <span class="custom-model-badge" title="${safeModelName}">${safeModelName}</span>
+          </div>
+          <span class="custom-model-endpoint" title="${safeEndpoint}">${safeEndpoint}</span>
+          <span class="custom-item-status"></span>
         </div>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <div class="custom-model-actions">
           <button class="ios-button secondary-btn custom-item-test-btn" style="padding:5px 10px; font-size:12px;" data-id="${safeId}">${testLabel}</button>
           <button class="ios-button custom-item-delete-btn" style="background:rgba(255,59,48,0.1); color:#FF3B30; padding:5px 10px; font-size:12px;" data-id="${safeId}">${delLabel}</button>
         </div>
@@ -1470,7 +1466,7 @@ document.addEventListener('DOMContentLoaded', () => {
               </td>
               <td style="font-size: 12px; color: #64748b;">${escapeHtml(formatTimestamp(doc.updatedAt))}</td>
               <td style="text-align: center;">
-                <button type="button" class="doc-del-btn" data-doc-id="${safeDocId}" title="删除该篇文献的所有本地缓存">删除</button>
+                <button type="button" class="doc-del-btn" data-doc-id="${safeDocId}" title="${currentUiLang === 'en' ? 'Delete local cache for this document' : '删除该篇文献的所有本地缓存'}">${currentUiLang === 'en' ? 'Delete' : '删除'}</button>
               </td>
             `;
             storageDocsTbody.appendChild(tr);
@@ -1585,7 +1581,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <td style="color:#8e8e93; font-family:monospace;">${escapeHtml(item.abbr || '-')}</td>
         <td style="color:#636366; font-size:12px;">${escapeHtml(item.note || item.category || '-')}</td>
         <td style="text-align:center;">
-          <button class="doc-del-btn glossary-del-btn" data-index="${idx}">删除</button>
+          <button class="doc-del-btn glossary-del-btn" data-index="${idx}">${currentUiLang === 'en' ? 'Delete' : '删除'}</button>
         </td>
       `;
       const delBtn = tr.querySelector('.glossary-del-btn');

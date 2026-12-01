@@ -102,15 +102,15 @@ import { UI_LANG_KEY, DEFAULT_UI_LANG, normalizeUiLang, t, applyI18nToRoot } fro
     .ios-panel {
       position: fixed;
       pointer-events: auto;
-      width: 380px;
-      min-width: 330px;
+      width: 392px;
+      min-width: 340px;
       min-height: 160px;
       border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.90);
       backdrop-filter: blur(20px) saturate(190%);
       -webkit-backdrop-filter: blur(20px) saturate(190%);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -189,12 +189,12 @@ import { UI_LANG_KEY, DEFAULT_UI_LANG, normalizeUiLang, t, applyI18nToRoot } fro
     }
 
     .panel-select {
-      background: rgba(0, 0, 0, 0.05);
-      border: none;
+      background: rgba(15, 23, 42, 0.045);
+      border: 1px solid rgba(15, 23, 42, 0.08);
       border-radius: 8px;
-      padding: 3px 5px;
+      padding: 3px 6px;
       font-size: 11.5px;
-      color: #3a3a3c;
+      color: #1e293b;
       outline: none;
       cursor: pointer;
       font-weight: 500;
@@ -205,23 +205,29 @@ import { UI_LANG_KEY, DEFAULT_UI_LANG, normalizeUiLang, t, applyI18nToRoot } fro
       overflow: hidden;
       box-sizing: border-box;
       flex-shrink: 1;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .panel-select:hover {
+      background: rgba(15, 23, 42, 0.08);
+      border-color: rgba(15, 23, 42, 0.15);
     }
 
     #panel-target-lang {
-      max-width: 74px;
-      min-width: 52px;
+      max-width: 78px;
+      min-width: 48px;
       flex: 0 1 auto;
     }
 
     #panel-engine-select {
-      max-width: 88px;
-      min-width: 56px;
+      max-width: 92px;
+      min-width: 52px;
       flex: 0 1 auto;
     }
 
     #panel-model-select {
-      max-width: 118px;
-      min-width: 66px;
+      max-width: 124px;
+      min-width: 56px;
       flex: 1 1 auto;
     }
 
@@ -476,10 +482,11 @@ import { UI_LANG_KEY, DEFAULT_UI_LANG, normalizeUiLang, t, applyI18nToRoot } fro
       gap: 6px;
       padding: 6px 10px;
       max-width: calc(100vw - 24px);
+      overflow: hidden;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
       backdrop-filter: blur(18px) saturate(180%);
       -webkit-backdrop-filter: blur(18px) saturate(180%);
       color: #1c1c1e;
@@ -497,16 +504,26 @@ import { UI_LANG_KEY, DEFAULT_UI_LANG, normalizeUiLang, t, applyI18nToRoot } fro
     }
 
     .page-trans-select {
-      background: rgba(0, 0, 0, 0.05);
-      border: none;
+      background: rgba(15, 23, 42, 0.05);
+      border: 1px solid transparent;
       border-radius: 999px;
-      padding: 3px 7px;
+      padding: 3px 8px;
       font-size: 11.5px;
       color: #1c1c1e;
       font-weight: 500;
       outline: none;
       cursor: pointer;
-      max-width: 84px;
+      max-width: 88px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .page-trans-select:hover {
+      background: rgba(15, 23, 42, 0.09);
+      border-color: rgba(15, 23, 42, 0.12);
     }
 
     .page-trans-select.page-trans-model-select {
@@ -566,7 +583,12 @@ import { UI_LANG_KEY, DEFAULT_UI_LANG, normalizeUiLang, t, applyI18nToRoot } fro
       }
       .panel-select {
         background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.14);
         color: #f2f2f7;
+      }
+      .panel-select:hover {
+        background: rgba(255, 255, 255, 0.16);
+        border-color: rgba(255, 255, 255, 0.24);
       }
       .panel-select option {
         background: #2c2c2e;
