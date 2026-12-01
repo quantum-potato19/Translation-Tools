@@ -1632,6 +1632,49 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    const tokenHistoryWrap = document.getElementById('token-history-wrap');
+    const tokenHistoryChart = document.getElementById('token-history-chart');
+    if (tokenHistoryWrap && tokenHistoryChart) {
+      const historyMap = (stats && typeof stats.history === 'object' && stats.history) ? stats.history : {};
+      const now = new Date();
+      const formatYmd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const todayKey = stats?.todayDate || formatYmd(now);
+      const [ty, tm, td] = todayKey.split('-').map(Number);
+      const baseDate = (ty && tm && td) ? new Date(ty, tm - 1, td) : now;
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() - i);
+        const key = formatYmd(d);
+        const entry = key === todayKey
+          ? { tokens: Number(stats?.todayTokens) || 0, calls: Number(stats?.todayCalls) || 0 }
+          : (historyMap[key] || { tokens: 0, calls: 0 });
+        days.push({
+          key,
+          label: `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+          tokens: Number(entry.tokens) || 0,
+          calls: Number(entry.calls) || 0,
+          isToday: key === todayKey
+        });
+      }
+      const hasAnyData = days.some((d) => d.tokens > 0 || d.calls > 0);
+      if (hasAnyData) {
+        const maxTokens = Math.max(...days.map((d) => d.tokens), 1);
+        const formatCompact = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
+        tokenHistoryChart.innerHTML = days.map((d) => {
+          const pct = d.tokens > 0 ? Math.max(8, Math.round((d.tokens / maxTokens) * 100)) : 2;
+          const title = `${d.key}: ${d.tokens.toLocaleString()} Tokens (${d.calls} 次请求)`;
+          return `<div class="token-bar-col${d.isToday ? ' is-today' : ''}" title="${escapeHtml(title)}">` +
+            `<span class="token-bar-val">${d.tokens > 0 ? escapeHtml(formatCompact(d.tokens)) : '0'}</span>` +
+            `<div class="token-bar-track"><div class="token-bar-fill" style="height:${pct}%"></div></div>` +
+            `<span class="token-bar-date">${escapeHtml(d.label)}</span>` +
+          `</div>`;
+        }).join('');
+        tokenHistoryWrap.classList.remove('hidden');
+      } else {
+        tokenHistoryWrap.classList.add('hidden');
+      }
+    }
+
     if (tokenWarnLimitInput && document.activeElement !== tokenWarnLimitInput) {
       tokenWarnLimitInput.value = warnLimit;
     }
@@ -1694,9 +1737,67 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // 内置科研词典只读浏览器
+  const builtinGlossaryPersona = document.getElementById('builtin-glossary-persona');
+  const builtinGlossarySearch = document.getElementById('builtin-glossary-search');
+  const builtinGlossaryCount = document.getElementById('builtin-glossary-count');
+  const builtinGlossaryTbody = document.getElementById('builtin-glossary-tbody');
+
+  const PERSONA_BADGE_MAP = {
+    biochem: '生化 / 化学',
+    economics: '经济 / 金融'
+  };
+
+  function loadBuiltinGlossary() {
+    if (!builtinGlossaryTbody) return;
+    const query = builtinGlossarySearch ? builtinGlossarySearch.value.trim() : '';
+    const persona = builtinGlossaryPersona ? builtinGlossaryPersona.value : 'all';
+    chrome.runtime.sendMessage(
+      { action: 'searchBuiltinTerms', query, persona, limit: 60 },
+      (resp) => {
+        if (chrome.runtime.lastError || !resp) {
+          builtinGlossaryTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8e8e93;padding:18px;">内置词典暂不可用</td></tr>';
+          return;
+        }
+        const items = Array.isArray(resp.items) ? resp.items : [];
+        const total = typeof resp.totalMatched === 'number' ? resp.totalMatched : items.length;
+        if (builtinGlossaryCount) {
+          builtinGlossaryCount.textContent = Number(total).toLocaleString();
+        }
+        if (items.length === 0) {
+          builtinGlossaryTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8e8e93;padding:18px;">未找到匹配的内置术语</td></tr>';
+          return;
+        }
+        builtinGlossaryTbody.innerHTML = items.map((item) => {
+          const domainLabel = item.category
+            ? `${PERSONA_BADGE_MAP[item.persona] || item.persona || '通用'} · ${item.category}`
+            : (PERSONA_BADGE_MAP[item.persona] || item.persona || '通用');
+          return `<tr>` +
+            `<td>${escapeHtml(domainLabel)}</td>` +
+            `<td><strong>${escapeHtml(item.en || '')}</strong></td>` +
+            `<td>${escapeHtml(item.zh || '')}</td>` +
+            `<td>${escapeHtml(item.abbr || '—')}</td>` +
+          `</tr>`;
+        }).join('');
+      }
+    );
+  }
+
+  let builtinGlossaryTimer = null;
+  if (builtinGlossarySearch) {
+    builtinGlossarySearch.addEventListener('input', () => {
+      clearTimeout(builtinGlossaryTimer);
+      builtinGlossaryTimer = setTimeout(loadBuiltinGlossary, 180);
+    });
+  }
+  if (builtinGlossaryPersona) {
+    builtinGlossaryPersona.addEventListener('change', loadBuiltinGlossary);
+  }
+
   // 初始化加载与路由锚点直达
   loadSettings();
   loadTokenMonitorStats();
+  loadBuiltinGlossary();
 
   const routeHash = (window.location.hash || '').replace(/^#/, '');
   const TAB_HASHES = new Set(['general', 'engines', 'glossary', 'pdf-settings', 'storage', 'about']);

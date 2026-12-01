@@ -692,6 +692,29 @@ export const DocStorage = {
   },
 
   /**
+   * 自动淘汰最旧的未批注文献缓存（仅清理超过保留上限且无手写批注的文献，防止 IndexedDB 无限膨胀）
+   */
+  async pruneStaleDocs(maxDocs = 40) {
+    const stats = await this.getStorageStats();
+    const docs = Array.isArray(stats?.docs) ? stats.docs : [];
+    if (docs.length <= maxDocs) {
+      return { pruned: 0, deletedPages: 0 };
+    }
+    const staleIds = docs
+      .slice(maxDocs)
+      .filter((doc) => (doc.drawPagesCount || 0) === 0)
+      .map((doc) => doc.id);
+    if (staleIds.length === 0) {
+      return { pruned: 0, deletedPages: 0 };
+    }
+    const res = await this.deleteDocs(staleIds);
+    return {
+      pruned: res?.deletedDocs || staleIds.length,
+      deletedPages: res?.deletedPages || 0
+    };
+  },
+
+  /**
    * 彻底清空所有保存在 IndexedDB 中的翻译与批注记录
    */
   async clearAllCache() {

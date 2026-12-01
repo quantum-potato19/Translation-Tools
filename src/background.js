@@ -1,5 +1,10 @@
 // Background Service Worker for Lite Translate (方案 A：内置 PDF.js 阅读器接管引擎)
-import { matchTerms, setUserGlossary } from './term_matcher.js';
+import { matchTerms, setUserGlossary, searchBuiltinTerms } from './term_matcher.js';
+import {
+  createTranslationCache,
+  parseBatchJsonOutput,
+  isRetryableHttpStatus
+} from './shared/translation_cache.js';
 import {
   ENGINE_STORAGE_DEFAULTS,
   DEFAULT_PERSONA,
@@ -12,6 +17,8 @@ import {
   TOKEN_LIMIT_DEFAULTS,
   estimateTokenCount
 } from './shared/constants.js';
+
+const translationCache = createTranslationCache({ maxEntries: 400, ttlMs: 30 * 60 * 1000 });
 
 function isLocalEndpoint(endpoint) {
   if (!endpoint || typeof endpoint !== 'string') return false;
@@ -35,6 +42,10 @@ if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes[USER_GLOSSARY_KEY]) {
       setUserGlossary(changes[USER_GLOSSARY_KEY].newValue || []);
+      translationCache.clear();
+    }
+    if (area === 'local' && changes.customPersonaPrompts) {
+      translationCache.clear();
     }
   });
 }
@@ -468,6 +479,32 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// 对 429 / 5xx 及瞬态网络超时执行有限次数指数退避重试
+async function fetchWithRetry(url, options = {}, timeoutMs = 40000, maxRetries = 2) {
+  let lastErr;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetchWithTimeout(url, options, timeoutMs);
+      if (res.ok || !isRetryableHttpStatus(res.status) || attempt === maxRetries) {
+        return res;
+      }
+      const retryAfterRaw = res.headers && res.headers.get ? res.headers.get('retry-after') : '';
+      const retrySec = retryAfterRaw ? parseFloat(retryAfterRaw) : NaN;
+      const delayMs = Number.isFinite(retrySec) && retrySec > 0
+        ? Math.min(4000, Math.max(500, Math.round(retrySec * 1000)))
+        : (800 * (attempt + 1) + Math.floor(Math.random() * 250));
+      await new Promise(r => setTimeout(r, delayMs));
+    } catch (err) {
+      lastErr = err;
+      if (err && err.name === 'AbortError') throw err;
+      if (attempt === maxRetries) throw err;
+      const delayMs = 700 * (attempt + 1) + Math.floor(Math.random() * 200);
+      await new Promise(r => setTimeout(r, delayMs));
+    }
+  }
+  throw lastErr || new Error('网络请求失败');
 }
 
 // 2. 传统与免 Key 翻译服务逻辑
@@ -1270,7 +1307,7 @@ ${context.suffix ? `【后置页面开头上下文 (仅作为理解下文句意�
   const estPromptTokens = estimateTokenCount(systemPrompt) + estimateTokenCount(userPrompt);
   await checkTokenLimits(estPromptTokens);
 
-  const res = await fetchWithTimeout(endpoint, {
+  const res = await fetchWithRetry(endpoint, {
     method: 'POST',
     headers: headers,
     body: JSON.stringify({
@@ -1304,43 +1341,15 @@ ${context.suffix ? `【后置页面开头上下文 (仅作为理解下文句意�
   const engKey = endpoint.includes('bigmodel.cn') ? 'glm' : (endpoint.includes('deepseek.com') ? 'deepseek' : 'ai_custom');
   recordTokenUsage({ engine: engKey, tokens: actualTokens }).catch(() => {});
 
-  let cleanJson = rawContent.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-  try {
-    const parsed = JSON.parse(cleanJson);
-    if (Array.isArray(parsed)) {
-      return parsed.map(p => {
-        const tMap = tokenMaps.get(p.id);
-        const unmasked = tMap ? unmaskNumericEntities(p.text, tMap) : p.text;
-        return {
-          id: p.id,
-          text: healAcademicSymbols(unmasked, activePersona)
-        };
-      });
-    }
-  } catch (parseErr) {
-    const matched = [];
-    const objRegex = /\{"id"\s*:\s*([^,]+),\s*"text"\s*:\s*"((?:[^"\\]|\\.)*)"\}/g;
-    let match;
-    while ((match = objRegex.exec(cleanJson)) !== null) {
-      try {
-        const idVal = JSON.parse(match[1]);
-        const textVal = JSON.parse(`"${match[2]}"`);
-        matched.push({ id: idVal, text: textVal });
-      } catch (e) {}
-    }
-    if (matched.length > 0) {
-      return matched.map(p => {
-        const tMap = tokenMaps.get(p.id);
-        const unmasked = tMap ? unmaskNumericEntities(p.text, tMap) : p.text;
-        return {
-          id: p.id,
-          text: healAcademicSymbols(unmasked, activePersona)
-        };
-      });
-    }
-    throw new Error('批量翻译解析 JSON 失败: ' + parseErr.message);
-  }
-  throw new Error('批量翻译返回数据非数组格式');
+  const parsed = parseBatchJsonOutput(rawContent);
+  return parsed.map(p => {
+    const tMap = tokenMaps.get(p.id) ?? tokenMaps.get(Number(p.id)) ?? tokenMaps.get(String(p.id));
+    const unmasked = tMap ? unmaskNumericEntities(p.text, tMap) : p.text;
+    return {
+      id: p.id,
+      text: healAcademicSymbols(unmasked, activePersona)
+    };
+  });
 }
 
 async function translateBatchGemini(items, targetLang, apiKey, modelName, context = null, persona = 'biochem', customPersonaPrompts = {}) {
@@ -1437,7 +1446,7 @@ ${JSON.stringify(maskedItems.map(i => ({ id: i.id, text: i.text })))}`;
   const estPromptTokens = estimateTokenCount(prompt);
   await checkTokenLimits(estPromptTokens);
 
-  const res = await fetchWithTimeout(url, {
+  const res = await fetchWithRetry(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -1460,43 +1469,15 @@ ${JSON.stringify(maskedItems.map(i => ({ id: i.id, text: i.text })))}`;
   const actualTokens = data.usageMetadata?.totalTokenCount || (estPromptTokens + estimateTokenCount(rawContent));
   recordTokenUsage({ engine: 'gemini', tokens: actualTokens }).catch(() => {});
 
-  let cleanJson = rawContent.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-  try {
-    const parsed = JSON.parse(cleanJson);
-    if (Array.isArray(parsed)) {
-      return parsed.map(p => {
-        const tMap = tokenMaps.get(p.id);
-        const unmasked = tMap ? unmaskNumericEntities(p.text, tMap) : p.text;
-        return {
-          id: p.id,
-          text: healAcademicSymbols(unmasked, activePersona)
-        };
-      });
-    }
-  } catch (e) {
-    const matched = [];
-    const objRegex = /\{"id"\s*:\s*([^,]+),\s*"text"\s*:\s*"((?:[^"\\]|\\.)*)"\}/g;
-    let match;
-    while ((match = objRegex.exec(cleanJson)) !== null) {
-      try {
-        const idVal = JSON.parse(match[1]);
-        const textVal = JSON.parse(`"${match[2]}"`);
-        matched.push({ id: idVal, text: textVal });
-      } catch (err) {}
-    }
-    if (matched.length > 0) {
-      return matched.map(p => {
-        const tMap = tokenMaps.get(p.id);
-        const unmasked = tMap ? unmaskNumericEntities(p.text, tMap) : p.text;
-        return {
-          id: p.id,
-          text: healAcademicSymbols(unmasked, activePersona)
-        };
-      });
-    }
-    throw new Error('Gemini 批量翻译解析 JSON 失败');
-  }
-  throw new Error('Gemini 批量翻译返回数据非数组格式');
+  const parsed = parseBatchJsonOutput(rawContent);
+  return parsed.map(p => {
+    const tMap = tokenMaps.get(p.id) ?? tokenMaps.get(Number(p.id)) ?? tokenMaps.get(String(p.id));
+    const unmasked = tMap ? unmaskNumericEntities(p.text, tMap) : p.text;
+    return {
+      id: p.id,
+      text: healAcademicSymbols(unmasked, activePersona)
+    };
+  });
 }
 
 async function translateBatchGoogle(items, targetLang) {
@@ -1932,6 +1913,18 @@ async function testModelConnection({ provider, endpoint, apiKey, modelName }) {
   };
 }
 
+  function resolveActiveModelForCache(eng, explicitModel, settings) {
+    if (eng === 'glm') return explicitModel || settings.glmActiveModel || 'glm-4-flash';
+    if (eng === 'gemini') return explicitModel || settings.geminiActiveModel || 'gemini-2.0-flash';
+    if (eng === 'deepseek') return explicitModel || settings.deepseekActiveModel || 'deepseek-chat';
+    if (eng && eng.startsWith('custom_')) {
+      const customId = eng.substring(7);
+      const customModel = (settings.customModels || []).find(m => m.id === customId);
+      return customModel ? (customModel.modelName || '') : (explicitModel || '');
+    }
+    return '';
+  }
+
 // 5. 监听 runtime 消息
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   // 安全校验：仅允许来自本扩展自身（Popup / Options / PDF Viewer / Content Script）的通信
@@ -2056,6 +2049,16 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true;
   }
 
+  if (request.action === 'searchBuiltinTerms') {
+    try {
+      const result = searchBuiltinTerms(request);
+      sendResponse({ success: true, ...result });
+    } catch (err) {
+      sendResponse({ success: false, error: err.message });
+    }
+    return false;
+  }
+
   if (request.action === 'translate') {
     const { text, engine, targetLang, sourceLang = 'auto', model, context, persona, enableBilingualNotation } = request;
     const activePersona = persona || DEFAULT_PERSONA;
@@ -2069,7 +2072,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         const match = directMatches[0];
         let displayTrans;
         if (!isBilingual) {
-          // 用户关闭了双语备注：仅输出纯净权威中文审定名，不带英文括号
           displayTrans = match.translation;
         } else {
           const abbrPart = match.abbr && !match.term.toLowerCase().includes(match.abbr.toLowerCase()) ? `, ${match.abbr}` : (match.abbr || '');
@@ -2086,6 +2088,23 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
     // 读取 API 配置与偏好模型及用户自定义角色提示词
     chrome.storage.local.get(ENGINE_STORAGE_DEFAULTS, (settings) => {
+      const resolvedModel = resolveActiveModelForCache(engine, model, settings);
+      const cacheKey = translationCache.buildKey({
+        engine,
+        model: resolvedModel,
+        sourceLang,
+        targetLang,
+        persona: activePersona,
+        bilingual: isBilingual,
+        context,
+        text
+      });
+      const cached = translationCache.get(cacheKey);
+      if (cached) {
+        sendResponse({ success: true, translation: cached, cached: true });
+        return;
+      }
+
       let translationPromise;
 
       if (engine === 'google') {
@@ -2103,7 +2122,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       } else if (engine === 'youdao') {
         translationPromise = translateYoudao(text, targetLang, settings.youdaoAppKey, settings.youdaoAppSecret, sourceLang);
       } else if (engine && engine.startsWith('custom_')) {
-        const customId = engine.substring(7); // "custom_" 长度为 7
+        const customId = engine.substring(7);
         const customModel = (settings.customModels || []).find(m => m.id === customId);
         if (customModel) {
           translationPromise = translateOpenAICompatible(text, targetLang, customModel.apiKey, customModel.endpoint, customModel.modelName, context, activePersona, settings.customPersonaPrompts, isBilingual, sourceLang, true);
@@ -2116,7 +2135,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
       Promise.resolve(translationPromise)
         .then(translation => {
-          sendResponse({ success: true, translation: healAcademicSymbols(translation, activePersona) });
+          const finalText = healAcademicSymbols(translation, activePersona);
+          translationCache.set(cacheKey, finalText);
+          sendResponse({ success: true, translation: finalText });
         })
         .catch(err => {
           sendResponse({ success: false, error: redactSensitiveText(err.message) });
@@ -2135,36 +2156,82 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     }
 
     chrome.storage.local.get(ENGINE_STORAGE_DEFAULTS, (settings) => {
+      const resolvedModel = resolveActiveModelForCache(engine, model, settings);
+      const useBatchCache = !context;
+      const mergedResults = new Array(items.length);
+      const uncachedItems = [];
+      const itemCacheKeys = new Map();
+
+      items.forEach((item, idx) => {
+        if (useBatchCache) {
+          const cKey = translationCache.buildKey({
+            engine,
+            model: resolvedModel,
+            sourceLang,
+            targetLang,
+            persona: effectivePersona,
+            bilingual: false,
+            text: item.text
+          });
+          const hit = translationCache.get(cKey);
+          if (hit) {
+            mergedResults[idx] = { id: item.id, text: hit };
+            return;
+          }
+          itemCacheKeys.set(String(item.id), cKey);
+        }
+        uncachedItems.push({ ...item, _origIndex: idx });
+      });
+
+      if (uncachedItems.length === 0) {
+        sendResponse({ success: true, translations: mergedResults, cached: true });
+        return;
+      }
+
+      const apiItems = uncachedItems.map(({ id, text }) => ({ id, text }));
       let batchPromise;
 
       if (engine === 'google') {
-        batchPromise = translateBatchGoogle(items, targetLang);
+        batchPromise = translateBatchGoogle(apiItems, targetLang);
       } else if (engine === 'deepl') {
-        batchPromise = translateBatchDeepL(items, targetLang, settings.deeplApiKey, settings.deeplEndpoint);
+        batchPromise = translateBatchDeepL(apiItems, targetLang, settings.deeplApiKey, settings.deeplEndpoint);
       } else if (engine === 'glm') {
-        batchPromise = translateBatchOpenAICompatible(items, targetLang, settings.glmApiKey, 'https://open.bigmodel.cn/api/paas/v4/chat/completions', model || settings.glmActiveModel || 'glm-4-flash', context, effectivePersona, settings.customPersonaPrompts);
+        batchPromise = translateBatchOpenAICompatible(apiItems, targetLang, settings.glmApiKey, 'https://open.bigmodel.cn/api/paas/v4/chat/completions', model || settings.glmActiveModel || 'glm-4-flash', context, effectivePersona, settings.customPersonaPrompts);
       } else if (engine === 'gemini') {
-        batchPromise = translateBatchGemini(items, targetLang, settings.geminiApiKey, model || settings.geminiActiveModel || 'gemini-2.0-flash', context, effectivePersona, settings.customPersonaPrompts);
+        batchPromise = translateBatchGemini(apiItems, targetLang, settings.geminiApiKey, model || settings.geminiActiveModel || 'gemini-2.0-flash', context, effectivePersona, settings.customPersonaPrompts);
       } else if (engine === 'deepseek') {
-        batchPromise = translateBatchOpenAICompatible(items, targetLang, settings.deepseekApiKey, 'https://api.deepseek.com/chat/completions', model || settings.deepseekActiveModel || 'deepseek-chat', context, effectivePersona, settings.customPersonaPrompts);
+        batchPromise = translateBatchOpenAICompatible(apiItems, targetLang, settings.deepseekApiKey, 'https://api.deepseek.com/chat/completions', model || settings.deepseekActiveModel || 'deepseek-chat', context, effectivePersona, settings.customPersonaPrompts);
       } else if (engine && engine.startsWith('custom_')) {
         const customId = engine.substring(7);
         const customModel = (settings.customModels || []).find(m => m.id === customId);
         if (customModel) {
-          batchPromise = translateBatchOpenAICompatible(items, targetLang, customModel.apiKey, customModel.endpoint, customModel.modelName, context, effectivePersona, settings.customPersonaPrompts, true);
+          batchPromise = translateBatchOpenAICompatible(apiItems, targetLang, customModel.apiKey, customModel.endpoint, customModel.modelName, context, effectivePersona, settings.customPersonaPrompts, true);
         } else {
           batchPromise = Promise.reject(new Error('未找到该自定义模型的配置信息'));
         }
       } else {
-        batchPromise = translateBatchGeneric(items, engine, targetLang, settings);
+        batchPromise = translateBatchGeneric(apiItems, engine, targetLang, settings);
       }
 
       Promise.resolve(batchPromise)
         .then(translations => {
-          const healed = Array.isArray(translations)
-            ? translations.map(t => ({ id: t.id, text: healAcademicSymbols(t.text, effectivePersona) }))
-            : translations;
-          sendResponse({ success: true, translations: healed });
+          const transMap = new Map();
+          if (Array.isArray(translations)) {
+            translations.forEach(t => {
+              if (t) transMap.set(String(t.id), healAcademicSymbols(t.text, effectivePersona));
+            });
+          }
+          uncachedItems.forEach((orig) => {
+            const idStr = String(orig.id);
+            const resolvedText = transMap.get(idStr);
+            if (resolvedText !== undefined) {
+              if (useBatchCache) {
+                translationCache.set(itemCacheKeys.get(idStr), resolvedText);
+              }
+              mergedResults[orig._origIndex] = { id: orig.id, text: resolvedText };
+            }
+          });
+          sendResponse({ success: true, translations: mergedResults.filter(Boolean) });
         })
         .catch(err => {
           sendResponse({ success: false, error: redactSensitiveText(err.message) });
@@ -2408,6 +2475,23 @@ chrome.runtime.onConnect.addListener((port) => {
       chrome.storage.local.get(ENGINE_STORAGE_DEFAULTS, async (settings) => {
         if (isDisconnected) return;
         try {
+          const resolvedModel = resolveActiveModelForCache(engine, model, settings);
+          const streamCacheKey = translationCache.buildKey({
+            engine,
+            model: resolvedModel,
+            sourceLang,
+            targetLang,
+            persona: activePersona,
+            bilingual: isBilingual,
+            context,
+            text
+          });
+          const cachedStreamText = translationCache.get(streamCacheKey);
+          if (cachedStreamText) {
+            safePost({ type: 'done', fullText: cachedStreamText, cached: true });
+            return;
+          }
+
           let fullResult = '';
           const isAIStream = isAIEngineId(engine);
 
@@ -2517,7 +2601,9 @@ chrome.runtime.onConnect.addListener((port) => {
             }
           }
 
-          safePost({ type: 'done', fullText: healAcademicSymbols(fullResult, activePersona) });
+          const finalStreamText = healAcademicSymbols(fullResult, activePersona);
+          translationCache.set(streamCacheKey, finalStreamText);
+          safePost({ type: 'done', fullText: finalStreamText });
         } catch (err) {
           if (err.name !== 'AbortError') {
             safePost({ type: 'error', error: redactSensitiveText(err.message) });

@@ -86,6 +86,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const popupPageTransBtn = document.getElementById('popup-page-trans-btn');
+
   // 1. 检测当前活动 Tab 是否为 PDF，如果是，展示原生 PDF 阅读引导
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     if (tabs && tabs[0]) {
@@ -96,6 +98,26 @@ document.addEventListener('DOMContentLoaded', () => {
       const isPdf = cleanUrl.endsWith('.pdf') || 
                     url.toLowerCase().includes('.pdf?') || 
                     url.toLowerCase().includes('/pdf/');
+
+      if (popupPageTransBtn && !isPdf && /^https?:\/\//i.test(url)) {
+        popupPageTransBtn.classList.remove('hidden');
+        popupPageTransBtn.addEventListener('click', () => {
+          chrome.tabs.sendMessage(tab.id, { action: 'togglePageBilingualTranslate' }, () => {
+            if (chrome.runtime.lastError && chrome.scripting) {
+              chrome.scripting.executeScript({
+                target: { tabId: tab.id },
+                files: ['content.js']
+              }).then(() => {
+                setTimeout(() => {
+                  chrome.tabs.sendMessage(tab.id, { action: 'togglePageBilingualTranslate' }, () => window.close());
+                }, 80);
+              }).catch(() => window.close());
+              return;
+            }
+            window.close();
+          });
+        });
+      }
       
       if (isPdf) {
         const warningCard = document.getElementById('pdf-warning-card');

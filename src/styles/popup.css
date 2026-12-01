@@ -97,6 +97,50 @@ body {
   transform: scale(0.95);
 }
 
+.page-trans-quick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(10, 132, 255, 0.22);
+  background: linear-gradient(135deg, rgba(10, 132, 255, 0.09), rgba(94, 92, 230, 0.08));
+  color: #007aff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.page-trans-quick-btn:hover {
+  background: linear-gradient(135deg, rgba(10, 132, 255, 0.15), rgba(94, 92, 230, 0.13));
+  box-shadow: 0 3px 10px rgba(10, 132, 255, 0.14);
+  transform: translateY(-1px);
+}
+
+.page-trans-quick-btn:active {
+  transform: scale(0.99);
+}
+
+.page-trans-quick-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quick-kbd {
+  font-family: SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #5e5ce6;
+  border: 1px solid rgba(94, 92, 230, 0.18);
+}
+
 /* Text Input Card */
 .input-card {
   position: relative;
@@ -607,4 +651,8 @@ textarea::placeholder {
 .icon-btn.starred {
   color: #ff9500;
   fill: #ff9500;
+}
+
+.page-trans-quick-btn.hidden {
+  display: none !important;
 }

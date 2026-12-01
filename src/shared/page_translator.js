@@ -147,6 +147,12 @@ const PAGE_STYLE_CSS = `
     cursor: pointer !important;
   }
 
+  .tfy-bilingual-host-unclamp {
+    -webkit-line-clamp: unset !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
   html.tfy-hide-trans .tfy-bilingual-trans {
     display: none !important;
   }
@@ -284,6 +290,14 @@ function collectTranslatableElements(root, targetLang, existingSet) {
 function attachTranslationElement(hostEl, transEl) {
   try {
     const cs = window.getComputedStyle(hostEl);
+    if (cs) {
+      const lineClamp = cs.webkitLineClamp || cs.getPropertyValue('-webkit-line-clamp');
+      const hasLineClamp = lineClamp && lineClamp !== 'none';
+      const hasOverflowMaxH = (cs.overflowY === 'hidden' || cs.overflow === 'hidden') && cs.maxHeight && cs.maxHeight !== 'none';
+      if (hasLineClamp || hasOverflowMaxH) {
+        hostEl.classList.add('tfy-bilingual-host-unclamp');
+      }
+    }
     const display = cs ? cs.display : '';
     const flexDir = cs ? cs.flexDirection : '';
     const isRowFlexOrGrid = (display.includes('flex') && flexDir.startsWith('row')) || display.includes('grid');
@@ -583,6 +597,9 @@ export function createPageTranslator({ requestBatch, getConfig, onStateChange })
     document.querySelectorAll('[data-tfy-trans="1"]').forEach(n => n.remove());
     document.querySelectorAll('[data-tfy-state]').forEach(n => {
       delete n.dataset.tfyState;
+    });
+    document.querySelectorAll('.tfy-bilingual-host-unclamp').forEach(n => {
+      n.classList.remove('tfy-bilingual-host-unclamp');
     });
     document.documentElement.classList.remove('tfy-hide-trans');
     removePageStyles();

@@ -55,6 +55,11 @@ export function setUserGlossary(list) {
 function compileTermRegex(term) {
   const trimmed = term.trim();
   const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // 对 2-5 位纯大写科研缩写启用大小写敏感匹配，避免小写常用英文词误命中
+  if (/^[A-Z0-9][A-Z0-9\-/+]{1,4}$/.test(trimmed) && /[A-Z]/.test(trimmed)) {
+    return new RegExp(`(?<![A-Za-z0-9])${escaped}(?![A-Za-z0-9])`, 'g');
+  }
+
   const m = trimmed.match(/^([\s\S]*?)([a-zA-Z]+)$/);
   let pattern;
   if (m) {
@@ -129,14 +134,21 @@ export function matchTerms(text, maxHits = 15, persona = 'general') {
       if (matched.length >= maxHits) break;
 
       if (lowerText.includes(stem)) {
-        const re = compileTermRegex(term);
+        const val = termsMap[term];
+        const rawAbbr = (val && typeof val === 'object' && val.abbr) ? String(val.abbr).trim() : '';
+        const matchTarget = (
+          rawAbbr &&
+          /^[A-Z0-9][A-Z0-9\-/+]{1,4}$/.test(rawAbbr) &&
+          /[A-Z]/.test(rawAbbr) &&
+          rawAbbr.toLowerCase() === term.trim().toLowerCase()
+        ) ? rawAbbr : term;
+        const re = compileTermRegex(matchTarget);
         let hit;
         while ((hit = re.exec(text)) !== null) {
           const start = hit.index;
           const end = start + hit[0].length;
           const overlaps = matchedSpans.some(([s, e]) => Math.max(s, start) < Math.min(e, end));
           if (!overlaps) {
-            const val = termsMap[term];
             const zh = typeof val === 'object' ? (val.zh || val.translation) : val;
             const en = typeof val === 'object' ? (val.en || term) : term;
             const category = typeof val === 'object' ? (val.category || '') : '';
@@ -171,4 +183,43 @@ export function getTermsCount() {
     economics: personaKeysCache.economics.length,
     user: userGlossaryList.length
   };
+}
+
+/**
+ * 检索系统内置专业权威术语（自动过滤衍生复数与单独缩写跳转条目，供设置页词库浏览使用）
+ */
+export function searchBuiltinTerms({ query = '', persona = 'all', limit = 60 } = {}) {
+  const q = String(query || '').trim().toLowerCase();
+  const safeLimit = Math.max(1, Math.min(200, Number(limit) || 60));
+  const scopes = (persona === 'biochem' || persona === 'economics')
+    ? [persona]
+    : ['biochem', 'economics'];
+
+  const items = [];
+  let totalMatched = 0;
+
+  for (const p of scopes) {
+    const termsMap = personaTermsCache[p] || {};
+    for (const [k, rawVal] of Object.entries(termsMap)) {
+      if (!rawVal || typeof rawVal !== 'object') continue;
+      const en = String(rawVal.en || k);
+      const zh = String(rawVal.zh || rawVal.translation || '');
+      const abbr = String(rawVal.abbr || '');
+      const category = String(rawVal.category || '');
+
+      if (!zh || en.includes('(复数)') || zh.includes(' 缩写)')) continue;
+
+      if (q) {
+        const hay = `${en}\n${zh}\n${abbr}\n${category}`.toLowerCase();
+        if (!hay.includes(q)) continue;
+      }
+
+      totalMatched++;
+      if (items.length < safeLimit) {
+        items.push({ en, zh, abbr, category, persona: p });
+      }
+    }
+  }
+
+  return { items, totalMatched, counts: getTermsCount() };
 }

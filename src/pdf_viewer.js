@@ -2114,6 +2114,7 @@ document.addEventListener('DOMContentLoaded', () => {
         numPages: currentPdf.numPages,
         fileSize: (data.byteLength || data.length || 0)
       });
+      DocStorage.pruneStaleDocs(40).catch(() => {});
 
       // 异步读取本地历史持久化缓存 (批注与译文)，刷新页面后 0 延迟秒级自动还原
       DocStorage.loadDocCache(currentDocId).then(async (cached) => {
@@ -6405,27 +6406,51 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const headSample = headText.trim().substring(0, 3500);
 
-    // 2. 扫描前 10 页抽取章节骨架 (Section Headings)
+    // 2. 优先提取原生 PDF Outline 书签目录；无 Outline 时再降级扫描前 10 页章节标题
     const headingLines = [];
-    const headingRegex = /^(?:(?:[0-9IVX]+|[A-Z])\.\s+[A-Z][A-Za-z0-9\s\-:]{2,50}$|(?:Abstract|Introduction|Related\s+Work|Methodology|Method|Architecture|System\s+Overview|Experiments?|Results|Evaluation|Discussion|Conclusion|Future\s+Work)\b)/i;
-
-    for (let p = 1; p <= Math.min(10, totalPages); p++) {
-      try {
-        const page = await pdf.getPage(p);
-        const tc = await page.getTextContent();
-        const pageStr = tc.items.map(it => (it.str || '') + (it.hasEOL ? '\n' : ' ')).join('');
-        const lines = pageStr.split('\n');
-        for (const rawLine of lines) {
-          const l = rawLine.trim();
-          if (l.length >= 3 && l.length <= 60 && headingRegex.test(l)) {
-            if (!headingLines.includes(l)) {
-              headingLines.push(l);
+    try {
+      const outline = await pdf.getOutline();
+      if (Array.isArray(outline) && outline.length > 0) {
+        const flattenOutline = (nodes, depth = 0) => {
+          for (const node of nodes) {
+            if (headingLines.length >= 25) break;
+            const title = (node?.title || '').replace(/\s+/g, ' ').trim();
+            if (title) {
+              const prefix = depth > 0 ? `${'  '.repeat(Math.min(depth, 2))}- ` : '';
+              headingLines.push(`${prefix}${title}`);
+            }
+            if (Array.isArray(node?.items) && node.items.length > 0 && headingLines.length < 25) {
+              flattenOutline(node.items, depth + 1);
             }
           }
-        }
-      } catch (e) {}
+        };
+        flattenOutline(outline);
+      }
+    } catch (_) {
+      // 部分 PDF 无书签或书签结构异常，忽略并降级至正文正则提取
     }
-    const headings = headingLines.slice(0, 20).join('\n');
+
+    if (headingLines.length === 0) {
+      const headingRegex = /^(?:(?:[0-9IVX]+|[A-Z])\.\s+[A-Z][A-Za-z0-9\s\-:]{2,50}$|(?:Abstract|Introduction|Related\s+Work|Methodology|Method|Architecture|System\s+Overview|Experiments?|Results|Evaluation|Discussion|Conclusion|Future\s+Work)\b)/i;
+
+      for (let p = 1; p <= Math.min(10, totalPages); p++) {
+        try {
+          const page = await pdf.getPage(p);
+          const tc = await page.getTextContent();
+          const pageStr = tc.items.map(it => (it.str || '') + (it.hasEOL ? '\n' : ' ')).join('');
+          const lines = pageStr.split('\n');
+          for (const rawLine of lines) {
+            const l = rawLine.trim();
+            if (l.length >= 3 && l.length <= 60 && headingRegex.test(l)) {
+              if (!headingLines.includes(l)) {
+                headingLines.push(l);
+              }
+            }
+          }
+        } catch (e) {}
+      }
+    }
+    const headings = headingLines.slice(0, 25).join('\n');
 
     // 3. 抽取 Tail 样本 (最后 2 页：结论与未来展望，截断 References 引用列表)
     let tailText = '';

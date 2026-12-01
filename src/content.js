@@ -692,6 +692,9 @@ import { createPageTranslator } from './shared/page_translator.js';
     <div id="page-trans-bar" class="page-trans-bar hidden">
       <img src="${brandLogoUrl}" width="16" height="16" alt="logo" style="border-radius:4px; display:block; flex-shrink:0;" />
       <span id="page-trans-status" class="page-trans-status">准备就绪</span>
+      <select id="page-trans-engine" class="page-trans-select" title="切换整页翻译引擎">
+        <option value="google">Google</option>
+      </select>
       <select id="page-trans-lang" class="page-trans-select" title="切换整页目标语言"></select>
       <button id="page-trans-toggle-btn" type="button" class="page-trans-btn">隐藏译文</button>
       <button id="page-trans-close-btn" type="button" class="page-trans-close" title="还原原文并退出">✕</button>
@@ -732,6 +735,7 @@ import { createPageTranslator } from './shared/page_translator.js';
   const dragHandle = shadowRoot.getElementById('panel-drag-handle');
   const pageTransBar = shadowRoot.getElementById('page-trans-bar');
   const pageTransStatus = shadowRoot.getElementById('page-trans-status');
+  const pageTransEngine = shadowRoot.getElementById('page-trans-engine');
   const pageTransLang = shadowRoot.getElementById('page-trans-lang');
   const pageTransToggleBtn = shadowRoot.getElementById('page-trans-toggle-btn');
   const pageTransCloseBtn = shadowRoot.getElementById('page-trans-close-btn');
@@ -926,6 +930,18 @@ import { createPageTranslator } from './shared/page_translator.js';
         panelEngineSelect.value = currentVal;
       } else {
         panelEngineSelect.value = 'google';
+      }
+
+      if (pageTransEngine) {
+        const currentPageEng = pageTransEngine.value;
+        pageTransEngine.innerHTML = '';
+        available.forEach(item => {
+          const optPage = document.createElement('option');
+          optPage.value = item.value;
+          optPage.textContent = item.label;
+          pageTransEngine.appendChild(optPage);
+        });
+        pageTransEngine.value = availableValues.includes(currentPageEng) ? currentPageEng : 'google';
       }
 
       if (callback) callback();
@@ -1556,6 +1572,10 @@ import { createPageTranslator } from './shared/page_translator.js';
       pageTransBar.classList.toggle('hidden', !state.active);
       if (!state.active) return;
 
+      if (pageTransEngine && state.engine && Array.from(pageTransEngine.options).some(o => o.value === state.engine)) {
+        pageTransEngine.value = state.engine;
+      }
+
       if (pageTransLang && state.targetLang && pageTransLang.value !== state.targetLang) {
         pageTransLang.value = state.targetLang;
       }
@@ -1599,6 +1619,23 @@ import { createPageTranslator } from './shared/page_translator.js';
     pageTransLang.addEventListener('change', (e) => {
       e.stopPropagation();
       pageTranslator.start({ targetLang: pageTransLang.value });
+    });
+  }
+
+  if (pageTransEngine) {
+    pageTransEngine.addEventListener('change', (e) => {
+      e.stopPropagation();
+      const chosenEng = pageTransEngine.value || 'google';
+      chrome.storage.local.get({
+        glmActiveModel: 'glm-4-flash',
+        geminiActiveModel: 'gemini-2.0-flash',
+        deepseekActiveModel: 'deepseek-chat'
+      }, (res) => {
+        const activeModel = chosenEng === 'glm'
+          ? res.glmActiveModel
+          : (chosenEng === 'gemini' ? res.geminiActiveModel : (chosenEng === 'deepseek' ? res.deepseekActiveModel : ''));
+        pageTranslator.start({ engine: chosenEng, model: activeModel || '' });
+      });
     });
   }
 
@@ -1717,8 +1754,16 @@ import { createPageTranslator } from './shared/page_translator.js';
     pdfModal.classList.add('hidden');
   });
 
-  // Escape 键快捷关闭浮层
+  // 快捷键控制（Alt+Shift+T 切换双语整页翻译 / Escape 关闭浮层）
   const handleKeyDown = (e) => {
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyT') {
+      const target = e.target;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || target?.isContentEditable) return;
+      e.preventDefault();
+      pageTranslator.toggle();
+      return;
+    }
     if (e.key === 'Escape') {
       if (!pdfModal.classList.contains('hidden')) {
         pdfModal.classList.add('hidden');

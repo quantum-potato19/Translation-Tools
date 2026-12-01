@@ -227,6 +227,10 @@
               <div id="token-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #34C759, #FF9500); border-radius: 4px; transition: width 0.3s ease;"></div>
             </div>
             <div id="token-engine-breakdown" class="token-engine-pills hidden"></div>
+            <div id="token-history-wrap" class="token-history-wrap hidden">
+              <div class="token-history-title">近 7 日 Token 消耗趋势</div>
+              <div id="token-history-chart" class="token-history-chart"></div>
+            </div>
           </div>
 
           <!-- 阈值安全控制 -->
@@ -258,7 +262,7 @@
       <section id="glossary-tab" class="tab-pane">
         <h1 class="page-title">自定义科研术语库</h1>
         <p class="section-desc" style="color: #636366; font-size: 13px; margin: -8px 0 16px 0;">
-          自定义术语拥有最高命中优先级（优先于系统内置 3200+ 词典）。在划词和 PDF 翻译时将严格遵循您的定名规范。
+          自定义术语拥有最高命中优先级（优先于系统内置 4,700+ 词典）。在划词和 PDF 翻译时将严格遵循您的定名规范。
         </p>
 
         <!-- 添加词条卡片 -->
@@ -312,6 +316,39 @@
                 </tr>
               </thead>
               <tbody id="glossary-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 内置权威科研词典只读浏览器 -->
+        <div class="ios-card" style="margin-top: 16px; padding: 16px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+            <div>
+              <div style="font-weight: 600; font-size: 15px; color: #1c1c1e;">内置权威科研词典查询（只读）</div>
+              <p style="margin: 4px 0 0; font-size: 12px; color: #636366;">
+                展示当前内置学科术语映射表，当前匹配 <span id="builtin-glossary-count">0</span> 条（最多预览 60 条）
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <select id="builtin-glossary-persona" class="ios-select" style="min-width: 130px;">
+                <option value="all">全部学科</option>
+                <option value="biochem">生化 / 化学</option>
+                <option value="economics">经济 / 金融</option>
+              </select>
+              <input id="builtin-glossary-search" type="text" class="ios-input" placeholder="搜索英文术语、中文译名或缩写..." style="width: 220px;" />
+            </div>
+          </div>
+          <div class="storage-table-wrapper" style="max-height: 320px; overflow-y: auto;">
+            <table class="storage-docs-table">
+              <thead>
+                <tr>
+                  <th>学科</th>
+                  <th>英文原词</th>
+                  <th>标准中文译名</th>
+                  <th>常见缩写</th>
+                </tr>
+              </thead>
+              <tbody id="builtin-glossary-tbody"></tbody>
             </table>
           </div>
         </div>
