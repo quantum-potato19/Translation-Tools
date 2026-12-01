@@ -355,17 +355,7 @@ export function createPageTranslator({ requestBatch, getConfig, onStateChange })
 
   function emitState() {
     if (typeof onStateChange === 'function') {
-      onStateChange({
-        active,
-        visible,
-        totalCount,
-        translatedCount,
-        failedCount,
-        translating: inflightBatches > 0 || pendingQueue.length > 0,
-        fatalError,
-        engine: config?.engine || 'google',
-        targetLang: config?.targetLang || 'zh-CN'
-      });
+      onStateChange(getState());
     }
   }
 
@@ -679,6 +669,7 @@ export function createPageTranslator({ requestBatch, getConfig, onStateChange })
       translating: inflightBatches > 0 || pendingQueue.length > 0,
       fatalError,
       engine: config?.engine || 'google',
+      model: config?.model || '',
       targetLang: config?.targetLang || 'zh-CN'
     };
   }

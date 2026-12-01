@@ -474,6 +474,7 @@ import { createPageTranslator } from './shared/page_translator.js';
       align-items: center;
       gap: 6px;
       padding: 6px 10px;
+      max-width: calc(100vw - 24px);
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.88);
       border: 1px solid rgba(0, 0, 0, 0.08);
@@ -505,6 +506,10 @@ import { createPageTranslator } from './shared/page_translator.js';
       outline: none;
       cursor: pointer;
       max-width: 84px;
+    }
+
+    .page-trans-select.page-trans-model-select {
+      max-width: 136px;
     }
 
     .page-trans-btn {
@@ -695,6 +700,7 @@ import { createPageTranslator } from './shared/page_translator.js';
       <select id="page-trans-engine" class="page-trans-select" title="切换整页翻译引擎">
         <option value="google">Google</option>
       </select>
+      <select id="page-trans-model" class="page-trans-select page-trans-model-select hidden" title="切换具体模型"></select>
       <select id="page-trans-lang" class="page-trans-select" title="切换整页目标语言"></select>
       <button id="page-trans-toggle-btn" type="button" class="page-trans-btn">隐藏译文</button>
       <button id="page-trans-close-btn" type="button" class="page-trans-close" title="还原原文并退出">✕</button>
@@ -736,6 +742,7 @@ import { createPageTranslator } from './shared/page_translator.js';
   const pageTransBar = shadowRoot.getElementById('page-trans-bar');
   const pageTransStatus = shadowRoot.getElementById('page-trans-status');
   const pageTransEngine = shadowRoot.getElementById('page-trans-engine');
+  const pageTransModel = shadowRoot.getElementById('page-trans-model');
   const pageTransLang = shadowRoot.getElementById('page-trans-lang');
   const pageTransToggleBtn = shadowRoot.getElementById('page-trans-toggle-btn');
   const pageTransCloseBtn = shadowRoot.getElementById('page-trans-close-btn');
@@ -753,6 +760,9 @@ import { createPageTranslator } from './shared/page_translator.js';
   let isDragging = false;
   let isPinned = false;
   let currentStreamPort = null;
+  let lastRenderedPageModelKey = '';
+  let activePageTransEngine = '';
+  let activePageTransModel = '';
   let dragOffset = { x: 0, y: 0 };
   let cachedPdfAction = 'native';
 
@@ -895,6 +905,52 @@ import { createPageTranslator } from './shared/page_translator.js';
   // AI 模型字典
   const AI_MODELS = { ...CONST_AI_MODELS };
 
+  // 同步整页翻译浮条的二级模型下拉框（仅多模型引擎展示；渲染键未变时不重建 option，避免打断用户展开下拉选择）
+  function syncPageTransModelSelect(engine, preferredModel = '', callback = null) {
+    const models = Array.isArray(AI_MODELS[engine]) ? AI_MODELS[engine] : [];
+    if (!pageTransModel || models.length === 0) {
+      lastRenderedPageModelKey = '';
+      if (pageTransModel) {
+        pageTransModel.innerHTML = '';
+        pageTransModel.classList.add('hidden');
+      }
+      if (callback) callback('');
+      return;
+    }
+
+    const renderKey = `${engine}::${models.join('\u0001')}`;
+    if (renderKey !== lastRenderedPageModelKey) {
+      pageTransModel.innerHTML = '';
+      models.forEach((m) => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        pageTransModel.appendChild(opt);
+      });
+      lastRenderedPageModelKey = renderKey;
+    }
+
+    pageTransModel.classList.toggle('hidden', models.length <= 1);
+
+    if (preferredModel && models.includes(preferredModel)) {
+      if (pageTransModel.value !== preferredModel) {
+        pageTransModel.value = preferredModel;
+      }
+      if (callback) callback(preferredModel);
+      return;
+    }
+
+    const storageKey = `${engine}ActiveModel`;
+    chrome.storage.local.get([storageKey], (res) => {
+      const saved = res && res[storageKey];
+      const chosen = (saved && models.includes(saved)) ? saved : models[0];
+      if (pageTransModel.value !== chosen) {
+        pageTransModel.value = chosen;
+      }
+      if (callback) callback(chosen);
+    });
+  }
+
   // 4. 动态加载可用引擎列表（通过后台安全查询，不向页面内容脚本暴露任何原始 API Key）
   function loadAvailableEngines(callback) {
     chrome.runtime.sendMessage({ action: 'getAvailableEngines' }, (res) => {
@@ -941,7 +997,11 @@ import { createPageTranslator } from './shared/page_translator.js';
           optPage.textContent = item.label;
           pageTransEngine.appendChild(optPage);
         });
-        pageTransEngine.value = availableValues.includes(currentPageEng) ? currentPageEng : 'google';
+        const preferredPageEng = (activePageTransEngine && availableValues.includes(activePageTransEngine))
+          ? activePageTransEngine
+          : (availableValues.includes(currentPageEng) ? currentPageEng : 'google');
+        pageTransEngine.value = preferredPageEng;
+        syncPageTransModelSelect(preferredPageEng, activePageTransModel);
       }
 
       if (callback) callback();
@@ -1538,9 +1598,13 @@ import { createPageTranslator } from './shared/page_translator.js';
         deepseekActiveModel: 'deepseek-chat'
       }, (res) => {
         const eng = res.defaultEngine || 'google';
-        const activeModel = eng === 'glm'
+        const models = Array.isArray(AI_MODELS[eng]) ? AI_MODELS[eng] : [];
+        const savedModel = eng === 'glm'
           ? res.glmActiveModel
           : (eng === 'gemini' ? res.geminiActiveModel : (eng === 'deepseek' ? res.deepseekActiveModel : ''));
+        const activeModel = models.length > 0
+          ? (models.includes(savedModel) ? savedModel : models[0])
+          : (savedModel || '');
         resolve({
           engine: eng,
           model: activeModel || '',
@@ -1570,11 +1634,20 @@ import { createPageTranslator } from './shared/page_translator.js';
     onStateChange: (state) => {
       if (!pageTransBar) return;
       pageTransBar.classList.toggle('hidden', !state.active);
-      if (!state.active) return;
+      if (!state.active) {
+        activePageTransEngine = '';
+        activePageTransModel = '';
+        return;
+      }
 
-      if (pageTransEngine && state.engine && Array.from(pageTransEngine.options).some(o => o.value === state.engine)) {
+      activePageTransEngine = state.engine || 'google';
+      activePageTransModel = state.model || '';
+
+      if (pageTransEngine && state.engine && pageTransEngine.value !== state.engine && Array.from(pageTransEngine.options).some(o => o.value === state.engine)) {
         pageTransEngine.value = state.engine;
       }
+
+      syncPageTransModelSelect(activePageTransEngine, activePageTransModel);
 
       if (pageTransLang && state.targetLang && pageTransLang.value !== state.targetLang) {
         pageTransLang.value = state.targetLang;
@@ -1618,7 +1691,15 @@ import { createPageTranslator } from './shared/page_translator.js';
   if (pageTransLang) {
     pageTransLang.addEventListener('change', (e) => {
       e.stopPropagation();
-      pageTranslator.start({ targetLang: pageTransLang.value });
+      const chosenEng = (pageTransEngine && pageTransEngine.value) || activePageTransEngine || 'google';
+      const chosenModel = (pageTransModel && !pageTransModel.classList.contains('hidden') && pageTransModel.value)
+        ? pageTransModel.value
+        : (activePageTransModel || '');
+      pageTranslator.start({
+        engine: chosenEng,
+        model: chosenModel,
+        targetLang: pageTransLang.value
+      });
     });
   }
 
@@ -1626,16 +1707,25 @@ import { createPageTranslator } from './shared/page_translator.js';
     pageTransEngine.addEventListener('change', (e) => {
       e.stopPropagation();
       const chosenEng = pageTransEngine.value || 'google';
-      chrome.storage.local.get({
-        glmActiveModel: 'glm-4-flash',
-        geminiActiveModel: 'gemini-2.0-flash',
-        deepseekActiveModel: 'deepseek-chat'
-      }, (res) => {
-        const activeModel = chosenEng === 'glm'
-          ? res.glmActiveModel
-          : (chosenEng === 'gemini' ? res.geminiActiveModel : (chosenEng === 'deepseek' ? res.deepseekActiveModel : ''));
-        pageTranslator.start({ engine: chosenEng, model: activeModel || '' });
+      syncPageTransModelSelect(chosenEng, '', (resolvedModel) => {
+        const nextOverride = { engine: chosenEng, model: resolvedModel || '' };
+        if (pageTransLang && pageTransLang.value) nextOverride.targetLang = pageTransLang.value;
+        pageTranslator.start(nextOverride);
       });
+    });
+  }
+
+  if (pageTransModel) {
+    pageTransModel.addEventListener('change', (e) => {
+      e.stopPropagation();
+      const chosenEng = (pageTransEngine && pageTransEngine.value) || activePageTransEngine || 'google';
+      const chosenModel = pageTransModel.value || '';
+      if (chosenEng && chosenModel) {
+        chrome.storage.local.set({ [`${chosenEng}ActiveModel`]: chosenModel });
+      }
+      const nextOverride = { engine: chosenEng, model: chosenModel };
+      if (pageTransLang && pageTransLang.value) nextOverride.targetLang = pageTransLang.value;
+      pageTranslator.start(nextOverride);
     });
   }
 
