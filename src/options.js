@@ -1,5 +1,13 @@
 import { DocStorage, formatBytes, formatTimestamp } from './doc_storage.js';
-import { USER_GLOSSARY_KEY, DEFAULT_PERSONA, TOKEN_LIMIT_DEFAULTS, escapeHtml } from './shared/constants.js';
+import {
+  USER_GLOSSARY_KEY,
+  DEFAULT_PERSONA,
+  TOKEN_LIMIT_DEFAULTS,
+  AI_MODELS,
+  GLM_FREE_MODELS,
+  isGlmFreeModel,
+  escapeHtml
+} from './shared/constants.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // 1. 侧边栏 Tab 切换逻辑
@@ -167,12 +175,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 官方预置 AI 模型的默认备选字典
   const DEFAULT_MODELS = {
-    glm: ['glm-4-flash', 'glm-4.5-flash', 'glm-4.7-flash', 'glm-4-flashx']
+    glm: [...AI_MODELS.glm]
   };
 
   // 本地缓存的可用全部模型与已启用勾选模型
   const providerState = {
-    glm: { all: [...DEFAULT_MODELS.glm], enabled: [...DEFAULT_MODELS.glm] }
+    glm: { all: [...GLM_FREE_MODELS], enabled: [...DEFAULT_MODELS.glm] }
   };
 
   // 3. 加载已有配置
@@ -251,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
     displayOptions.forEach(m => {
       const opt = document.createElement('option');
       opt.value = m;
-      const isFree = (provider === 'glm') && m.toLowerCase().includes('flash');
+      const isFree = (provider === 'glm') && isGlmFreeModel(m);
       opt.textContent = isFree ? `${m} (免费)` : m;
       selectEl.appendChild(opt);
     });
@@ -270,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
       row.className = 'model-item-row';
       const isChecked = enabledSet.has(m);
       const isDefault = (m === selectEl.value);
-      const isFree = (provider === 'glm') && m.toLowerCase().includes('flash');
+      const isFree = (provider === 'glm') && isGlmFreeModel(m);
 
       const safeModelId = escapeHtml(m);
       row.innerHTML = `
@@ -529,7 +537,7 @@ document.addEventListener('DOMContentLoaded', () => {
       available.push({ value: 'deepl', label: 'DeepL 翻译 (精准自然)' });
     }
 
-    // 智谱 GLM（4/4.5/4.7 flash 免费）
+    // 智谱 GLM（免费 Flash 系列）
     if (glmApiKey && glmApiKey.value.trim()) {
       const model = glmModel ? glmModel.value : 'glm-4-flash';
       available.push({ value: 'glm', label: `智谱 GLM (${model})` });

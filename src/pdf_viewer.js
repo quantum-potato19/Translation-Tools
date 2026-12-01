@@ -5,6 +5,7 @@ import {
   SUPPORTED_LANGUAGES,
   DEFAULT_TRANSLATE_ENGINES,
   TRANSLATION_PERSONAS,
+  AI_MODELS as CONST_AI_MODELS,
   LOCAL_SERVER_ORIGIN
 } from './shared/constants.js';
 import {
@@ -848,14 +849,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let isPinned = false;
   let dragOffset = { x: 0, y: 0 };
 
-  // AI 模型内置列表 (智谱 GLM 4/4.5/4.7 Flash 官方模型永久免费，支持 Gemini、DeepSeek 与 Ollama)
+  // AI 模型内置列表 (智谱 GLM 免费 Flash 系列，支持 Gemini、DeepSeek 与 Ollama)
   const AI_MODELS = {
-    glm: [
-      'glm-4-flash',
-      'glm-4.5-flash',
-      'glm-4.7-flash',
-      'glm-4-flashx'
-    ],
+    glm: [...CONST_AI_MODELS.glm],
     gemini: [
       'gemini-2.0-flash',
       'gemini-1.5-flash',

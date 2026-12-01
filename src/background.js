@@ -15,7 +15,9 @@ import {
   redactSensitiveText,
   TOKEN_STATS_STORAGE_KEY,
   TOKEN_LIMIT_DEFAULTS,
-  estimateTokenCount
+  estimateTokenCount,
+  GLM_FREE_MODELS,
+  isGlmFreeModel
 } from './shared/constants.js';
 
 const translationCache = createTranslationCache({ maxEntries: 400, ttlMs: 30 * 60 * 1000 });
@@ -1629,7 +1631,7 @@ async function fetchProviderModels(provider, apiKey, customEndpoint) {
     defaultHeaders['Authorization'] = `Bearer ${apiKey.trim()}`;
   }
 
-  // 1) 智谱 GLM（4/4.5/4.7 flash 免费）
+  // 1) 智谱 GLM（免费 Flash 系列，严格排除付费的 FlashX）
   if (provider === 'glm') {
     const res = await fetchWithTimeout('https://open.bigmodel.cn/api/paas/v4/models', {
       headers: { 'Authorization': `Bearer ${apiKey.trim()}` }
@@ -1641,15 +1643,21 @@ async function fetchProviderModels(provider, apiKey, customEndpoint) {
     const data = await res.json();
     const fetchedList = (data.data && Array.isArray(data.data)) ? data.data.map(m => m.id) : [];
 
-    // 官方核心免费 Flash 模型集合（确保完整包含并优先置顶）
-    const freeFlashModels = ['glm-4-flash', 'glm-4.5-flash', 'glm-4.7-flash', 'glm-4-flashx'];
-    const mergedList = [...freeFlashModels];
-    fetchedList.forEach(id => {
-      if (!mergedList.includes(id)) mergedList.push(id);
+    // 官方免费 Flash 系列清单（确保包含 4.6V-Flash 等多模态/文本免费模型并置顶去重）
+    const mergedList = [...GLM_FREE_MODELS];
+    const seenLower = new Set(mergedList.map(id => id.toLowerCase()));
+    fetchedList.forEach(rawId => {
+      const id = String(rawId || '').trim();
+      if (!id) return;
+      const lower = id.toLowerCase();
+      if (!seenLower.has(lower)) {
+        seenLower.add(lower);
+        mergedList.push(id);
+      }
     });
 
     return mergedList.map(id => {
-      const isFree = freeFlashModels.includes(id) || id.toLowerCase().includes('flash');
+      const isFree = isGlmFreeModel(id);
       return {
         id: id,
         name: isFree ? `${id} (免费)` : id,

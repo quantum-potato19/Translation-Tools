@@ -61,9 +61,29 @@ export const PERSONAS = [
 ];
 export const DEFAULT_PERSONA = 'general';
 
+// 智谱 GLM 官方免费 Flash 系列清单（严格区分付费的 FlashX 加速版本）
+export const GLM_FREE_MODELS = [
+  'glm-4-flash',
+  'glm-4-flash-250414',
+  'glm-4.5-flash',
+  'glm-4.7-flash',
+  'glm-4.6v-flash',
+  'glm-4v-flash',
+  'glm-4.1v-thinking-flash'
+];
+const GLM_FREE_MODEL_SET = new Set(GLM_FREE_MODELS.map(m => m.toLowerCase()));
+
+export function isGlmFreeModel(modelId) {
+  const id = String(modelId || '').trim().toLowerCase();
+  if (!id || id.includes('flashx')) return false;
+  if (GLM_FREE_MODEL_SET.has(id)) return true;
+  const baseId = id.replace(/-\d{6}$/, '');
+  return GLM_FREE_MODEL_SET.has(baseId);
+}
+
 // 内置 AI 模型默认清单
 export const AI_MODELS = {
-  glm: ['glm-4-flash', 'glm-4.5-flash', 'glm-4.7-flash', 'glm-4-flashx'],
+  glm: ['glm-4-flash', 'glm-4.5-flash', 'glm-4.7-flash', 'glm-4.6v-flash'],
   gemini: ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.5-pro'],
   deepseek: ['deepseek-chat', 'deepseek-reasoner']
 };
