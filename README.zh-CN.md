@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>极简、安全、专注学术的划词翻译、AI 深度查词与长文档双栏 PDF 对照阅读扩展</strong>
+  <strong>极简、隐私优先的网页划词与双语对照翻译、AI 深度查词及 PDF 双栏学术阅读扩展（v1.0.4）</strong>
 </p>
 
 <p align="center">
@@ -16,46 +16,44 @@
 
 ## ✨ 核心特性
 
-- **⚡ 沉浸式划词与实时流式翻译**
-  - **Shadow DOM 样式隔离**：网页与 PDF 任意划词即现精致浮窗，杜绝宿主页面样式污染；
-  - **毫秒级 SSE 打字机流**：长连接流式输出，零感知等待；
-  - **双语对照 / 纯净中文切换**：支持一键快速切换对照模式与译文模式；
-  - **多语种 TTS 语音朗读**：智能识别文本字符集，精准调用对应语系发音；
-  - **生词本一键收录**：浮窗与弹窗均支持一键星标收藏生词。
+- **🌐 网页内整页双语对照翻译**
+  - 支持在网页**右键菜单「翻译当前页面」**、扩展弹窗快捷按钮，或快捷键 **`Alt + Shift + T`** 一键开启/关闭。
+  - 在每一段原文正下方原位展示中文译文，保留原文排版，并自动监听动态加载与滚动视口按需翻译。
+  - 底部悬浮控制胶囊支持实时切换**翻译引擎**、多模型引擎的具体**子模型**（如智谱 `glm-4-flash` / `glm-4.5-flash` / `glm-4.7-flash` / `glm-4.6v-flash`）及目标语言，并自动临时放开被 `-webkit-line-clamp` / 固定高度裁切的卡片容器。
 
-- **🧠 免 Key 直通与多模型 AI 矩阵**
-  - **零门槛免 Key**：内置 Google、Bing、DeepL 免配置极速通道，开箱即用；
-  - **主流 AI 深度适配**：支持智谱 GLM（永久免费 flash 系列）、Google Gemini、DeepSeek（Chat / Reasoner）及有道词典；
-  - **兼容自定义 OpenAI 接口**：无缝直连 Ollama、LM Studio、vLLM、OpenRouter、SiliconFlow 等本地或云端大模型；
-  - **四大翻译人设切换**：专业学术论文、典雅文学翻译、严谨商务技术、自然日常对话。
+- **⚡ 划词浮窗与流式翻译体验**
+  - **Shadow DOM 样式隔离**：网页与 PDF 划词即出，彻底隔离宿主页面样式污染。
+  - **SSE 流式打字机响应**：低延迟渐进展示译文，支持专有名词双语注释开关、多语种 TTS 朗读，以及一键收藏至本地生词本（支持 Markdown / CSV 导出）。
+
+- **🧠 免 Key 直通与全模型 AI 矩阵**
+  - **免 Key 开箱即用**：内置 Google、Bing、DeepL 免配置通道。
+  - **官方模型原生接入**：智谱 GLM（精确标注官方免费 Flash 系列：`glm-4-flash`、`glm-4-flash-250414`、`glm-4.5-flash`、`glm-4.7-flash`、`glm-4.6v-flash`，严格区分付费 `flashx` 版本）、Google Gemini、DeepSeek（Chat / Reasoner）与有道翻译。
+  - **聚合路由与兼容网关**：支持 **OpenRouter**、**OrcaRouter**、**SiliconFlow**、**Groq**、**OpenCode**、本地 **Ollama** 及任意 OpenAI 兼容接口；支持 Base URL 自动补全（`/chat/completions` 与 `/models`）、**全部 / 仅看免费 / 已选**筛选面板及 1-token 连接探活测试。
+  - **领域翻译角色**：内置通用日常、生化医药/化学、经济金融三大专业人设。
 
 - **📖 学术级 PDF 双栏沉浸阅读器**
-  - **双重对照排版**：支持双栏并排独立滚动与原版位自适应对照覆盖；
-  - **智能分栏与连字符断词缝合**：精准识别双栏版面、自动拼接跨栏跨页段落、自动修复行末连字符与页眉页脚噪音；
-  - **学术符号拓扑自愈引擎**：无损还原与保护 `λ-外切核酸酶`、`5' → 3'`、`5'-*PO4`、`32P-labeled 5'-end`、`ΔG°` 等希腊字母、核酸链向与同位素标记；
-  - **Canvas 视口虚拟化**：支持 1,000+ 页长篇文献丝滑翻阅，内存自动回收；
-  - **IndexedDB 本地持久化**：阅读进度与翻译缓存全量离线持久化，支持一键导出双语 Markdown 与批注版 PDF。
+  - 支持双栏并排对照与原版位背景采样覆盖两种模式（`pdf_layout.js` 智能分栏、段落合并与自适应字号）。
+  - **学术符号自愈与断词缝合**：自动修复跨栏断词连字符、页眉页脚噪音，无损还原 `λ-外切核酸酶`、`5' → 3'`、`5'-*PO4`、`32P-labeled`、`ΔG°` 等化学与生化学术符号。
+  - **原生目录骨架与存储自清理**：优先读取 PDF 原生 `getOutline()` 书签生成结构摘要；使用 IndexedDB 本地持久化缓存并自动淘汰超过 40 篇的旧文献缓存（严格保护含手写批注的 PDF），支持导出双语 Markdown 与批注 PDF。
 
-- **📚 专属生词本与专业术语库**
-  - **本地生词本管理**：内置关键词实时搜索、星标筛选、发音朗读与状态维护；
-  - **数据无缝导出**：一键导出 Markdown 与 CSV 格式，便捷同步至 Anki 或 Obsidian；
-  - **自定义专业术语库**：支持 `user_glossary.json`，基于 Aho-Corasick 算法在送译前执行精准专有名词屏蔽与保护。
+- **📚 4,700+ 专业词库、缓存复用与 Token 监控**
+  - **内置权威词库 + 自定义术语**：覆盖生化/化学与经济/金融词条，支持 2–5 位全大写科研缩写严格区分大小写，设置页提供内置词典只读搜索浏览器及自定义词库 JSON/CSV 导入导出。
+  - **LRU 缓存与用量看板**：内置 30 分钟翻译结果 LRU 缓存（自动拒收报错文本）、`429`/`5xx` 退避重试（识别 `x-should-retry: false`）、每日 Token 预警/硬熔断阈值及近 7 日消耗趋势柱状图。
 
-- **🛡️ 纯粹轻量与隐私安全**
-  - **Manifest V3 架构**：纯事件驱动，空闲时后台内存驻留严格为 0 MB；
-  - **客户端 100% 直连**：无任何中间人中转服务器与遥测打点，API Key 仅保存在浏览器本地加密沙盒中。
+- **🛡️ 纯粹轻量与本地隐私安全**
+  - Manifest V3 事件驱动架构，所有请求由浏览器本地直连目标 API，无第三方中转与行为埋点；API Key 仅保存在本地沙盒存储中。
 
 ---
 
 ## 🚀 快速上手
 
 ### 方式一：直接安装离线包（推荐）
-1. 从 [Releases](../../releases) 或项目 `release/` 目录获取 `translate-fy-v1.0.3.zip`；
+1. 从项目 [`release/`](release/translate-fy-v1.0.4.zip) 目录或 [Releases](../../releases) 下载 `translate-fy-v1.0.4.zip`；
 2. 解压至本地任意固定文件夹；
-3. 打开 Chrome / Edge 浏览器，访问 `chrome://extensions`；
-4. 右上角开启 **开发者模式**，点击 **加载已解压的扩展程序**，选择解压后的文件夹即可。
+3. 打开 Chrome / Edge 浏览器访问 `chrome://extensions`；
+4. 右上角开启 **开发者模式**，点击 **加载已解压的扩展程序**，选中解压目录即可。
 
-### 方式二：从源码编译
+### 方式二：从源码构建
 ```bash
 # 克隆仓库
 git clone https://github.com/GeoffLeng/Translation-Tools.git
@@ -64,23 +62,20 @@ cd Translation-Tools
 # 安装依赖
 npm install
 
-# 编译构建生产产物至 /dist 目录
+# 编译扩展产物至 /dist（如需打离线压缩包可执行 npm run package）
 npm run build
 ```
-在浏览器扩展管理页中点击“加载已解压的扩展程序”，选择生成的 `/dist` 目录。
+在浏览器扩展管理页加载生成的 `/dist` 目录即可。
 
 ---
 
 ## ⚙️ 模型配置指南
 
-扩展安装后即可使用默认的 Google / Bing 免费免 Key 翻译。若需启用 AI 大模型：
+安装后即可直接使用免费的 Google / Bing 通道；若需启用 AI 大模型：
 
-1. 点击扩展图标打开弹窗，点击右上角 **设置**（⚙️ 图标）；
-2. 根据需求填入智谱 GLM、Google Gemini 或 DeepSeek 的官方 API Key；
-3. **本地大模型配置（以 Ollama 为例）**：
-   - 接口地址（Base URL）：`http://localhost:11434/v1`
-   - 模型名称：填入已拉取的模型名（如 `qwen2.5:7b`、`deepseek-r1:8b` 或 `llama3.2`）
-   - API Key：可填 `ollama` 或留空。
+1. 点击扩展图标打开弹窗，进入右上角 **设置**（⚙️）；
+2. 填入智谱 GLM、Google Gemini 或 DeepSeek 的官方 API Key，或点击 **+ 添加自定义模型** 接入 OpenRouter、OrcaRouter、SiliconFlow、Groq、Ollama 等接口；
+3. 输入完整对话地址或 Base URL（例如 `https://api.orcarouter.ai/v1` 或 `http://localhost:11434`），系统会自动补全接口路径，点击「获取受支持模型」后可通过「仅看免费」标签筛选并使用「测试连接」验证。
 
 ---
 
@@ -88,10 +83,10 @@ npm run build
 
 | 命令 | 说明 |
 | :--- | :--- |
-| `npm run dev` | 启动 Vite 本地热重载开发服务器 |
-| `npm run build` | 全量编译构建生产扩展产物至 `/dist` 目录 |
-| `npm run package` | 一键打包便携式离线安装包至 `/release` 目录 |
-| `npm run serve:pdf` | （可选）启动本地 Node.js 辅助中转服务（端口 3300） |
+| `npm run dev` | 启动 Vite 本地开发服务器 |
+| `npm run build` | 编译生产扩展产物至 `/dist` 目录 |
+| `npm run package` | 编译并打包最新 `translate-fy-v1.0.4.zip` 至 `/release` 目录 |
+| `npm run serve:pdf` | （可选）启动本地 Node.js 辅助服务（端口 3300） |
 
 ---
 
@@ -99,25 +94,25 @@ npm run build
 
 ```text
 Translation-Tools/
-├── dist/                # 编译打包输出目录（加载至浏览器运行）
-├── icons/               # 扩展高清图标与 Logo 资源
-├── release/             # 便携式 zip 离线安装包发布目录
-├── scripts/             # 构建与打包脚本
-├── server/              # 本地辅助代理服务与术语屏蔽引擎
+├── icons/                     # 扩展图标与 Logo 资源
+├── release/                   # 离线安装包发布目录（v1.0.4）
+├── scripts/                   # 构建打包脚本（package_zip.js）
+├── server/                    # 可选本地辅助服务与术语匹配模块
 ├── src/
-│   ├── background.js    # MV3 后台 Service Worker（请求路由与调度）
-│   ├── content.js       # 页面划词浮窗与 Shadow DOM 注入逻辑
-│   ├── doc_storage.js   # IndexedDB 文档与生词本存储层
-│   ├── options.js       # 设置面板交互与模型管理
-│   ├── pdf_viewer.js    # PDF.js 双栏学术阅读器核心逻辑
-│   ├── popup.js         # 工具栏弹窗控制器
-│   ├── term_matcher.js  # Aho-Corasick 算法专业术语屏蔽器
-│   ├── shared/          # 前后端同构共享常量与多语种定义
-│   └── styles/          # iOS 质感毛玻璃样式表
-├── options.html         # 设置页视图
-├── pdf_viewer.html      # PDF 阅读器界面
-├── popup.html           # 扩展工具栏弹窗
-└── manifest.json        # Chromium Extension MV3 配置文件
+│   ├── background.js          # MV3 后台 Service Worker（调度、重试、LRU 缓存、Token 监控）
+│   ├── content.js             # 网页划词浮窗、整页双语控制条与 Shadow DOM 注入
+│   ├── doc_storage.js         # IndexedDB 文献缓存持久化与惰性清理
+│   ├── options.js             # 设置页、自定义模型选择器、7 日图表与词典查询
+│   ├── pdf_viewer.js          # PDF.js 双栏学术阅读器与原生目录提取
+│   ├── popup.js               # 工具栏弹窗与整页翻译快捷入口
+│   ├── term_matcher.js        # 专业术语匹配器与内置词典检索 API
+│   ├── data/                  # 内置生化/化学与经济/金融 JSON 专业词库
+│   ├── shared/                # 共享常量、URL 规范化、整页引擎、PDF 排版与 LRU 缓存
+│   └── styles/                # 毛玻璃风格样式表
+├── options.html               # 设置页视图
+├── pdf_viewer.html            # PDF 阅读器界面
+├── popup.html                 # 工具栏弹窗
+└── manifest.json              # Chromium Extension Manifest V3 清单（v1.0.4）
 ```
 
 ---

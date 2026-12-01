@@ -8,6 +8,7 @@ import {
   AI_MODELS as CONST_AI_MODELS,
   LOCAL_SERVER_ORIGIN
 } from './shared/constants.js';
+import { UI_LANG_KEY, DEFAULT_UI_LANG, normalizeUiLang, applyI18nToRoot } from './shared/i18n.js';
 import {
   orderLinesByLayout,
   buildParagraphBlocks,
@@ -1351,10 +1352,19 @@ document.addEventListener('DOMContentLoaded', () => {
   ]);
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area && area !== 'local') return;
+    if (changes[UI_LANG_KEY]) {
+      applyI18nToRoot(document, changes[UI_LANG_KEY].newValue || DEFAULT_UI_LANG);
+    }
     if (Object.keys(changes).some(k => ENGINE_WATCH_KEYS.has(k))) {
       loadAvailableEngines();
     }
   });
+
+  if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+    chrome.storage.local.get({ [UI_LANG_KEY]: DEFAULT_UI_LANG }, (res) => {
+      applyI18nToRoot(document, (res && res[UI_LANG_KEY]) || DEFAULT_UI_LANG);
+    });
+  }
 
   function getSettings(callback) {
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {

@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>A minimalist, privacy-first AI translation & academic bilingual PDF reading extension for Chromium browsers.</strong>
+  <strong>A minimalist, privacy-first AI translation, in-page bilingual reading & academic PDF extension (v1.0.4).</strong>
 </p>
 
 <p align="center">
@@ -16,45 +16,45 @@
 
 ## ✨ Features
 
-- **⚡ Instant Selection & SSE Streaming Translation**
-  - Smooth floating bubble with Shadow DOM style isolation on any webpage.
-  - Millisecond-level SSE typewriter streaming response with zero perceived latency.
-  - One-click dynamic toggle between **[Bilingual Comparison]** and **[Clean Target Language]**.
-  - Built-in TTS audio pronunciation with automatic source language detection.
-  - Instant one-click bookmarking to local Vocabulary Notebook.
+- **🌐 In-Page Bilingual Translation (Paragraph-Level)**
+  - Trigger via right-click context menu (**Translate Current Page**), extension popup shortcut, or **`Alt + Shift + T`**.
+  - Renders translations directly beneath each original paragraph while keeping source text intact, including dynamic content via MutationObserver & viewport IntersectionObserver.
+  - Floating glassmorphic control pill supports live switching between engines, concrete AI sub-models (e.g., GLM `glm-4-flash` / `glm-4.5-flash` / `glm-4.7-flash` / `glm-4.6v-flash`), target languages, and one-click visibility toggle/restore.
+  - Automatically unclamps cropped host cards (`-webkit-line-clamp` / fixed-height `overflow: hidden`) cleanly while active and restores them on exit.
 
-- **🧠 Multi-Engine & Large Language Model (LLM) Matrix**
-  - **Zero-Key Channels**: Built-in Google Translate, Bing, and DeepL web proxies for instant, out-of-the-box lookup without API keys.
-  - **Native AI Models**: Native integration for Zhipu GLM (including free GLM-4-Flash series), Google Gemini, DeepSeek (Chat / Reasoner), and Youdao.
-  - **Custom OpenAI-Compatible Endpoints**: Full compatibility with Ollama, LM Studio, vLLM, OpenRouter, SiliconFlow, and Groq.
-  - **Adaptive Translation Personas**: 4 specialized translation personas (Academic Paper, Literary, Professional/Business, Casual).
+- **⚡ Instant Selection & SSE Streaming Translation**
+  - Smooth floating bubble with Shadow DOM style isolation on any webpage and PDF.
+  - Millisecond-level SSE typewriter streaming response with bilingual term notation toggle, automatic source language TTS pronunciation, and one-click bookmarking to the local Vocabulary Notebook.
+
+- **🧠 Multi-Engine & OpenAI-Compatible AI Matrix**
+  - **Zero-Key Channels**: Built-in Google Translate, Bing, and DeepL proxies for instant out-of-the-box lookup.
+  - **Native AI Providers**: Zhipu GLM (official free Flash series: `glm-4-flash`, `glm-4-flash-250414`, `glm-4.5-flash`, `glm-4.7-flash`, `glm-4.6v-flash`, strictly distinguishing paid `flashx`), Google Gemini, DeepSeek (`deepseek-chat` / `deepseek-reasoner`), and Youdao.
+  - **Gateways & Custom Endpoints**: Native presets for **OpenRouter**, **OrcaRouter**, **SiliconFlow**, **Groq**, **OpenCode**, local **Ollama**, and any custom OpenAI-compatible gateway — featuring automatic Base URL normalization (`/chat/completions` & `/models`), free-model & context-length filter tabs, and a 1-token connection probe.
+  - **3 Domain Personas**: General, Biochemistry & Chemistry, and Economics & Finance.
 
 - **📖 Academic PDF Dual-Column Reader**
-  - Dual viewing modes: Parallel split-view and responsive in-place overlay.
-  - **Dual-Column & Hyphen Stitching**: Automatic layout detection, cross-column continuation merging, hyphen reconnect, and running header/footer filtering.
-  - **Academic Symbol Healing Engine**: Preserves and recovers complex scientific notations, Greek letters, nucleic acid directions (`5' → 3'`), chemical subscripts, and radioisotope labels (`32P-labeled`, `5'-*PO4`, `λ-exonuclease`, `ΔG°`).
-  - Virtualized canvas rendering capable of smoothly scrolling 1,000+ pages.
-  - Document caching via IndexedDB; one-click export to Bilingual Markdown and annotated PDF.
+  - Dual viewing modes: side-by-side translation and in-place adaptive overlay with background color sampling and column/paragraph layout reconstruction (`pdf_layout.js`).
+  - **Cross-Column Stitching & Symbol Healing**: Reconnects hyphenated words and cross-column sentences while preserving scientific notations, Greek letters, nucleic acid directions (`5' → 3'`), chemical subscripts, and radioisotope labels (`32P-labeled`, `5'-*PO4`, `λ-exonuclease`, `ΔG°`).
+  - **Native Outline & Auto-Pruned Caching**: Prefers native `pdf.getOutline()` bookmarks for paper structure summaries; persists reading/annotation state in IndexedDB and auto-prunes stale unannotated documents (>40 docs) without touching annotated PDFs.
+  - Supports exporting to Bilingual Markdown and annotated PDF.
 
-- **📚 Local Vocabulary Notebook & Custom Glossaries**
-  - Built-in searchable vocabulary manager with audio pronunciation and starred filter.
-  - One-click export to Markdown and CSV for Anki or Obsidian sync.
-  - Custom user glossary (`user_glossary.json`) powered by Aho-Corasick exact terminology masking.
+- **📚 Built-in Terminology, Cache & Token Guardrails**
+  - **4,700+ Built-in Scientific Terms + Custom Glossary**: Supports biochemistry/chemistry and economics/finance term matching (strict case-sensitive matching for 2–5 char uppercase acronyms), read-only Settings dictionary browser, and custom JSON/CSV import/export.
+  - **Smart Caching & Usage Monitor**: 30-minute in-memory LRU translation cache, automatic `429`/`5xx` backoff retries (respecting `x-should-retry: false`), daily Token warning/hard-limit guardrails, and a 7-day Token consumption trend chart.
 
-- **🛡️ Privacy & Performance First**
-  - Manifest V3 event-driven architecture; strictly 0 MB background memory when idle.
-  - 100% direct client-side requests to official APIs. No intermediate servers, telemetry, or user tracking. API keys remain safely encrypted in browser local sandbox storage.
+- **🛡️ Privacy & Lightweight MV3 Architecture**
+  - Event-driven Manifest V3 Service Worker with direct client-to-API requests. No telemetry, tracking, or intermediate servers; API keys stay strictly inside browser local storage.
 
 ---
 
 ## 🚀 Quick Start
 
 ### Method 1: Install Pre-built Package (Recommended)
-1. Download `translate-fy-v1.0.3.zip` from the [Releases](../../releases) section (or from `release/`).
-2. Unpack the `.zip` archive into a local folder.
+1. Download `translate-fy-v1.0.4.zip` from the [`release/`](release/translate-fy-v1.0.4.zip) directory or [Releases](../../releases).
+2. Unpack the `.zip` archive into a permanent local folder.
 3. Open `chrome://extensions` (or `edge://extensions`) in your browser.
 4. Enable **Developer mode** in the top-right corner.
-5. Click **Load unpacked** and select the unzipped directory.
+5. Click **Load unpacked** and select the unzipped folder.
 
 ### Method 2: Build from Source
 ```bash
@@ -65,7 +65,7 @@ cd Translation-Tools
 # Install dependencies
 npm install
 
-# Compile production extension into /dist
+# Compile production extension into /dist (or `npm run package` to emit /release zip)
 npm run build
 ```
 Load the generated `/dist` folder as an unpacked extension in your browser.
@@ -74,14 +74,11 @@ Load the generated `/dist` folder as an unpacked extension in your browser.
 
 ## ⚙️ Configuration & Custom Models
 
-Translate FY works immediately out of the box with built-in free engines (Google / Bing). To unlock AI capabilities:
+Translate FY works out of the box with Google and Bing engines. To unlock AI translation:
 
-1. Click the extension icon and open **Settings** (⚙️ icon).
-2. Configure your API keys for Zhipu GLM, Google Gemini, or DeepSeek.
-3. **Local LLM with Ollama**:
-   - Set Base URL: `http://localhost:11434/v1`
-   - Model name: e.g. `llama3.2`, `qwen2.5:7b`, or `deepseek-r1:8b`
-   - API Key: `ollama` (or leave empty)
+1. Click the extension icon and open **Settings** (⚙️).
+2. Add your API key for Zhipu GLM, Google Gemini, or DeepSeek, or click **+ 添加自定义模型** for gateways such as OpenRouter, OrcaRouter, SiliconFlow, Groq, or Ollama.
+3. Enter a Base URL (e.g. `https://api.orcarouter.ai/v1` or `http://localhost:11434`) — chat & model endpoints auto-complete automatically — fetch models, filter by **Free**, and run **测试连接** before saving.
 
 ---
 
@@ -91,8 +88,8 @@ Translate FY works immediately out of the box with built-in free engines (Google
 | :--- | :--- |
 | `npm run dev` | Launch Vite local development server |
 | `npm run build` | Build production extension bundle into `/dist` |
-| `npm run package` | Package ready-to-distribute `.zip` into `/release` |
-| `npm run serve:pdf` | (Optional) Start local Node.js proxy server on port 3300 |
+| `npm run package` | Build & package `translate-fy-v1.0.4.zip` into `/release` |
+| `npm run serve:pdf` | (Optional) Start local Node.js helper server on port 3300 |
 
 ---
 
@@ -100,25 +97,25 @@ Translate FY works immediately out of the box with built-in free engines (Google
 
 ```text
 Translation-Tools/
-├── dist/                # Production build output (load this in browser)
-├── icons/               # Extension icons and logos
-├── release/             # Pre-packaged distributable zip files
-├── scripts/             # Release packaging scripts
-├── server/              # Optional local proxy server & term matching engine
+├── icons/                     # Extension icons and logos
+├── release/                   # Pre-packaged offline extension zip (v1.0.4)
+├── scripts/                   # Release packaging script (package_zip.js)
+├── server/                    # Optional local Node server & term matching modules
 ├── src/
-│   ├── background.js    # MV3 Service Worker (message router & API caller)
-│   ├── content.js       # Webpage selection bubble & Shadow DOM injector
-│   ├── doc_storage.js   # IndexedDB document & vocabulary persistence
-│   ├── options.js       # Extension settings & model manager
-│   ├── pdf_viewer.js    # PDF.js dual-column academic reader
-│   ├── popup.js         # Toolbar popup controller
-│   ├── term_matcher.js  # Aho-Corasick domain entity masker
-│   ├── shared/          # Isomorphic constants and language definitions
-│   └── styles/          # iOS-inspired glassmorphism stylesheets
-├── options.html         # Settings page
-├── pdf_viewer.html      # PDF reader interface
-├── popup.html           # Extension toolbar popup
-└── manifest.json        # Chromium Extension Manifest V3 configuration
+│   ├── background.js          # MV3 Service Worker (routing, retries, LRU cache, Token guard)
+│   ├── content.js             # Selection bubble, in-page bar & Shadow DOM UI
+│   ├── doc_storage.js         # IndexedDB persistence & stale document pruning
+│   ├── options.js             # Settings, custom model picker, 7-day chart & glossary browser
+│   ├── pdf_viewer.js          # PDF.js dual-column academic reader & outline extractor
+│   ├── popup.js               # Toolbar popup & quick page translation trigger
+│   ├── term_matcher.js        # Domain terminology matcher & read-only search API
+│   ├── data/                  # Built-in biochemistry/chemistry & economics JSON lexicons
+│   ├── shared/                # Constants, URL helpers, page translator, PDF layout, LRU cache
+│   └── styles/                # Glassmorphic CSS stylesheets
+├── options.html               # Settings page
+├── pdf_viewer.html            # PDF reader interface
+├── popup.html                 # Extension toolbar popup
+└── manifest.json              # Chromium Extension Manifest V3 configuration (v1.0.4)
 ```
 
 ---

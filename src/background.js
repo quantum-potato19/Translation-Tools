@@ -1,5 +1,6 @@
 // Background Service Worker for Lite Translate (方案 A：内置 PDF.js 阅读器接管引擎)
 import { matchTerms, setUserGlossary, searchBuiltinTerms } from './term_matcher.js';
+import { UI_LANG_KEY, DEFAULT_UI_LANG, t } from './shared/i18n.js';
 import {
   createTranslationCache,
   parseBatchJsonOutput,
@@ -309,32 +310,33 @@ if (chrome.webNavigation && chrome.webNavigation.onBeforeNavigate) {
   });
 }
 
-// 初始化时创建上下文菜单及同步 DNR 规则 (尊重 pdfContextMenu 开关)
+// 初始化时创建上下文菜单及同步 DNR 规则 (尊重 pdfContextMenu 开关与 uiLang 界面语言)
 function registerContextMenus() {
-  chrome.storage.local.get({ pdfContextMenu: true }, (settings) => {
+  chrome.storage.local.get({ pdfContextMenu: true, [UI_LANG_KEY]: DEFAULT_UI_LANG }, (settings) => {
+    const uiLang = settings[UI_LANG_KEY] || DEFAULT_UI_LANG;
     chrome.contextMenus.removeAll(() => {
       chrome.contextMenus.create({
         id: 'translateSelection',
-        title: '翻译选中内容',
+        title: t('ctx.translateSelection', uiLang),
         contexts: ['selection']
       });
 
       chrome.contextMenus.create({
         id: 'translateCurrentPage',
-        title: '翻译当前页面',
+        title: t('ctx.translateCurrentPage', uiLang),
         contexts: ['page', 'frame', 'selection', 'link']
       });
 
       if (settings.pdfContextMenu !== false) {
         chrome.contextMenus.create({
           id: 'openPdfInExtension',
-          title: '在 Translate FY 中打开此链接 PDF',
+          title: t('ctx.openPdfInExtension', uiLang),
           contexts: ['link']
         });
 
         chrome.contextMenus.create({
           id: 'openCurrentPageInPdf',
-          title: '在 Translate FY 阅读器中打开当前页面/PDF',
+          title: t('ctx.openCurrentPageInPdf', uiLang),
           contexts: ['page', 'frame']
         });
       }
@@ -382,7 +384,7 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === 'local' && changes.pdfAction) {
     syncPdfDnrRules();
   }
-  if (areaName === 'local' && changes.pdfContextMenu) {
+  if (areaName === 'local' && (changes.pdfContextMenu || changes[UI_LANG_KEY])) {
     registerContextMenus();
   }
 });

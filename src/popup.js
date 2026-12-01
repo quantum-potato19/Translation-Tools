@@ -7,6 +7,7 @@ import {
   detectTtsLang,
   escapeHtml
 } from './shared/constants.js';
+import { UI_LANG_KEY, DEFAULT_UI_LANG, normalizeUiLang, t, applyI18nToRoot } from './shared/i18n.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   const sourceText = document.getElementById('source-text');
@@ -46,12 +47,24 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentCleanTranslation = '';
   let isResultError = false;
   let debounceTimer;
+  let currentUiLang = DEFAULT_UI_LANG;
 
   const AI_MODELS = { ...CONST_AI_MODELS };
 
+  function applyPopupLanguage(lang) {
+    currentUiLang = normalizeUiLang(lang);
+    applyI18nToRoot(document, currentUiLang);
+    const autoOpt = srcLang && srcLang.querySelector('option[value="auto"]');
+    if (autoOpt) autoOpt.textContent = t('popup.srcAuto', currentUiLang);
+    updateTokenUsageBadge();
+    if (typeof renderVocabDOM === 'function' && cachedVocabList) {
+      renderVocabDOM();
+    }
+  }
+
   // 动态填充语言下拉菜单 (支持 16 种国际语言)
   function populateLanguageSelects() {
-    srcLang.innerHTML = '<option value="auto">自动检测</option>';
+    srcLang.innerHTML = `<option value="auto" data-i18n="popup.srcAuto">${escapeHtml(t('popup.srcAuto', currentUiLang))}</option>`;
     tgtLang.innerHTML = '';
 
     LANGUAGES.forEach((l) => {
@@ -178,11 +191,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function initializePopup() {
     chrome.storage.local.get({
       ...ENGINE_STORAGE_DEFAULTS,
+      [UI_LANG_KEY]: DEFAULT_UI_LANG,
       defaultTargetLang: 'zh-CN',
       defaultEngine: 'google',
       translationPersona: DEFAULT_PERSONA,
       customModels: []
     }, (result) => {
+      applyPopupLanguage(result[UI_LANG_KEY] || DEFAULT_UI_LANG);
       // 填充目标语言
       if (result.defaultTargetLang) {
         tgtLang.value = result.defaultTargetLang;
@@ -585,7 +600,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     vocabList.innerHTML = '';
     if (displayList.length === 0) {
-      vocabList.innerHTML = `<div class="vocab-empty">暂无相关生词记录</div>`;
+      vocabList.innerHTML = `<div class="vocab-empty">${escapeHtml(t('popup.vocabEmpty', currentUiLang))}</div>`;
       return;
     }
 
@@ -738,15 +753,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const hardLimit = stats.dailyTokenHardLimit !== undefined ? Number(stats.dailyTokenHardLimit) : 200000;
       const formatK = (n) => n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
 
+      const prefix = t('popup.tokenPrefix', currentUiLang);
       if (warnLimit === 0) {
-        popupTokenText.textContent = `今日 AI Token: ${formatK(todayTokens)} (预警关)`;
+        popupTokenText.textContent = `${prefix} ${formatK(todayTokens)}`;
         if (popupTokenDot) {
           popupTokenDot.style.background = (hardLimit > 0 && todayTokens >= hardLimit) ? '#FF3B30' : '#34C759';
         }
         return;
       }
 
-      popupTokenText.textContent = `今日 AI Token: ${formatK(todayTokens)} / ${formatK(warnLimit)}`;
+      popupTokenText.textContent = `${prefix} ${formatK(todayTokens)} / ${formatK(warnLimit)}`;
 
       if (popupTokenDot) {
         if (todayTokens >= warnLimit) {
@@ -775,6 +791,14 @@ document.addEventListener('DOMContentLoaded', () => {
   settingsBtn.addEventListener('click', () => {
     chrome.runtime.openOptionsPage();
   });
+
+  if (chrome.storage && chrome.storage.onChanged) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes[UI_LANG_KEY]) {
+        applyPopupLanguage(changes[UI_LANG_KEY].newValue || DEFAULT_UI_LANG);
+      }
+    });
+  }
 
   // 初始化入口
   initializePopup();

@@ -7,6 +7,7 @@ import {
   escapeHtml
 } from './shared/constants.js';
 import { createPageTranslator } from './shared/page_translator.js';
+import { UI_LANG_KEY, DEFAULT_UI_LANG, normalizeUiLang, t, applyI18nToRoot } from './shared/i18n.js';
 
 (function () {
   // 清理上一实例（若存在热重载或重新注入情况）
@@ -649,40 +650,40 @@ import { createPageTranslator } from './shared/page_translator.js';
       <div class="panel-header" id="panel-drag-handle">
         <div class="panel-logo">
           <img src="${brandLogoUrl}" width="16" height="16" alt="logo" style="border-radius:4px; display:block;" />
-          <span>翻译</span>
+          <span data-i18n="content.panelBrand">翻译</span>
         </div>
         <div class="panel-actions">
-          <select id="panel-target-lang" class="panel-select" title="目标语言"></select>
+          <select id="panel-target-lang" class="panel-select" title="目标语言" data-i18n-title="content.targetLangTitle"></select>
           <select id="panel-engine-select" class="panel-select">
             <option value="google">Google</option>
           </select>
           <select id="panel-model-select" class="panel-select hidden"></select>
-          <button id="panel-pin-btn" class="panel-icon-btn" title="固定浮窗">
+          <button id="panel-pin-btn" class="panel-icon-btn" title="固定浮窗" data-i18n-title="content.pinTitle">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-2l-2-2V5a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v8l-2 2v2z"></path></svg>
           </button>
-          <button id="panel-close-btn" class="panel-close" title="关闭">✕</button>
+          <button id="panel-close-btn" class="panel-close" title="关闭" data-i18n-title="content.closeTitle">✕</button>
         </div>
       </div>
       <div class="panel-body">
         <div class="panel-toolbar-row">
-          <span style="font-size:11.5px; color:#8e8e93; font-weight:500;">原文</span>
-          <button id="panel-speak-src-btn" class="panel-icon-btn" title="朗读原文">
+          <span style="font-size:11.5px; color:#8e8e93; font-weight:500;" data-i18n="content.srcLabel">原文</span>
+          <button id="panel-speak-src-btn" class="panel-icon-btn" title="朗读原文" data-i18n-title="content.speakSrcTitle">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
           </button>
         </div>
         <div class="panel-source-text" id="panel-source-text">...</div>
         <div class="panel-divider"></div>
         <div class="panel-toolbar-row">
-          <span style="font-size:11.5px; color:#8e8e93; font-weight:500;">译文</span>
+          <span style="font-size:11.5px; color:#8e8e93; font-weight:500;" data-i18n="content.resLabel">译文</span>
           <div class="panel-btn-group">
-            <button id="panel-bilingual-btn" class="panel-icon-btn active" title="专有名词双语备注：开启中（点击切换）" style="font-size:10.5px; font-weight:600; width:auto; min-width:22px; padding:2px 6px; border-radius:6px;">双语</button>
-            <button id="panel-speak-res-btn" class="panel-icon-btn" title="朗读译文">
+            <button id="panel-bilingual-btn" class="panel-icon-btn active" title="专有名词双语备注：开启中（点击切换）" data-i18n="content.bilingualChip" style="font-size:10.5px; font-weight:600; width:auto; min-width:22px; padding:2px 6px; border-radius:6px;">双语</button>
+            <button id="panel-speak-res-btn" class="panel-icon-btn" title="朗读译文" data-i18n-title="content.speakResTitle">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
             </button>
-            <button id="panel-copy-res-btn" class="panel-icon-btn" title="复制译文">
+            <button id="panel-copy-res-btn" class="panel-icon-btn" title="复制译文" data-i18n-title="content.copyTitle">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
             </button>
-            <button id="panel-star-btn" class="panel-icon-btn" title="收藏到生词本">
+            <button id="panel-star-btn" class="panel-icon-btn" title="收藏到生词本" data-i18n-title="content.starTitle">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
             </button>
           </div>
@@ -696,26 +697,26 @@ import { createPageTranslator } from './shared/page_translator.js';
 
     <div id="page-trans-bar" class="page-trans-bar hidden">
       <img src="${brandLogoUrl}" width="16" height="16" alt="logo" style="border-radius:4px; display:block; flex-shrink:0;" />
-      <span id="page-trans-status" class="page-trans-status">准备就绪</span>
-      <select id="page-trans-engine" class="page-trans-select" title="切换整页翻译引擎">
+      <span id="page-trans-status" class="page-trans-status" data-i18n="content.barReady">准备就绪</span>
+      <select id="page-trans-engine" class="page-trans-select" title="切换整页翻译引擎" data-i18n-title="content.barEngineTitle">
         <option value="google">Google</option>
       </select>
-      <select id="page-trans-model" class="page-trans-select page-trans-model-select hidden" title="切换具体模型"></select>
-      <select id="page-trans-lang" class="page-trans-select" title="切换整页目标语言"></select>
-      <button id="page-trans-toggle-btn" type="button" class="page-trans-btn">隐藏译文</button>
-      <button id="page-trans-close-btn" type="button" class="page-trans-close" title="还原原文并退出">✕</button>
+      <select id="page-trans-model" class="page-trans-select page-trans-model-select hidden" title="切换具体模型" data-i18n-title="content.barModelTitle"></select>
+      <select id="page-trans-lang" class="page-trans-select" title="切换整页目标语言" data-i18n-title="content.barLangTitle"></select>
+      <button id="page-trans-toggle-btn" type="button" class="page-trans-btn" data-i18n="content.barHide">隐藏译文</button>
+      <button id="page-trans-close-btn" type="button" class="page-trans-close" title="还原原文并退出" data-i18n-title="content.barCloseTitle">✕</button>
     </div>
 
     <div id="pdf-modal" class="ios-modal hidden">
       <div class="modal-overlay" id="pdf-modal-overlay"></div>
       <div class="modal-box">
-        <h3>打开 PDF 文件</h3>
+        <h3 data-i18n="content.pdfTitle">打开 PDF 文件</h3>
         <p class="modal-file-info" id="pdf-link-display">file.pdf</p>
-        <p class="modal-desc">检测到 PDF 文档，您希望如何打开它？</p>
+        <p class="modal-desc" data-i18n="content.pdfDesc">检测到 PDF 文档，您希望如何打开它？</p>
         <div class="modal-actions">
-          <button id="pdf-opt-extension" class="modal-btn primary">用扩展翻译阅读</button>
-          <button id="pdf-opt-native" class="modal-btn">浏览器原生打开</button>
-          <button id="pdf-opt-download" class="modal-btn">下载文件</button>
+          <button id="pdf-opt-extension" class="modal-btn primary" data-i18n="content.pdfOptExt">用扩展翻译阅读</button>
+          <button id="pdf-opt-native" class="modal-btn" data-i18n="content.pdfOptNative">浏览器原生打开</button>
+          <button id="pdf-opt-download" class="modal-btn" data-i18n="content.pdfOptDownload">下载文件</button>
         </div>
       </div>
     </div>
@@ -765,10 +766,32 @@ import { createPageTranslator } from './shared/page_translator.js';
   let activePageTransModel = '';
   let dragOffset = { x: 0, y: 0 };
   let cachedPdfAction = 'native';
+  let currentUiLang = DEFAULT_UI_LANG;
+  let refreshPageTransUi = null;
 
-  // 预热同步缓存 pdfAction
-  chrome.storage.local.get({ pdfAction: 'native' }, (res) => {
+  function syncContentInteractiveTitles() {
+    if (panelPinBtn) {
+      panelPinBtn.title = t(isPinned ? 'content.unpinTitle' : 'content.pinTitle', currentUiLang);
+    }
+    if (panelBilingualBtn) {
+      const isBilingual = panelBilingualBtn.classList.contains('active');
+      panelBilingualBtn.title = t(isBilingual ? 'content.bilingualTitleOn' : 'content.bilingualTitleOff', currentUiLang);
+    }
+  }
+
+  function applyContentUiLanguage(lang) {
+    currentUiLang = normalizeUiLang(lang);
+    applyI18nToRoot(shadowRoot, currentUiLang);
+    syncContentInteractiveTitles();
+    if (typeof refreshPageTransUi === 'function') {
+      refreshPageTransUi();
+    }
+  }
+
+  // 预热同步缓存 pdfAction 与界面语言
+  chrome.storage.local.get({ pdfAction: 'native', [UI_LANG_KEY]: DEFAULT_UI_LANG }, (res) => {
     if (res && res.pdfAction) cachedPdfAction = res.pdfAction;
+    applyContentUiLanguage(res ? res[UI_LANG_KEY] : DEFAULT_UI_LANG);
   });
   const handlePdfActionStorageChange = (changes, area) => {
     if (area === 'local' && changes.pdfAction) {
@@ -1018,13 +1041,16 @@ import { createPageTranslator } from './shared/page_translator.js';
   ]);
   const handleEngineStorageChange = (changes, area) => {
     if (area && area !== 'local') return;
+    if (changes[UI_LANG_KEY]) {
+      applyContentUiLanguage(changes[UI_LANG_KEY].newValue);
+    }
     if (Object.keys(changes).some(k => ENGINE_WATCH_KEYS.has(k))) {
       loadAvailableEngines();
     }
     if (changes.enableBilingualNotation && panelBilingualBtn) {
       const isBilingual = changes.enableBilingualNotation.newValue !== false;
       panelBilingualBtn.classList.toggle('active', isBilingual);
-      panelBilingualBtn.title = isBilingual ? '专有名词双语备注：开启中（点击切换）' : '专有名词双语备注：已关闭（点击切换）';
+      syncContentInteractiveTitles();
     }
   };
   chrome.storage.onChanged.addListener(handleEngineStorageChange);
@@ -1231,7 +1257,7 @@ import { createPageTranslator } from './shared/page_translator.js';
           if (panelBilingualBtn) {
             const isBilingual = settings.enableBilingualNotation !== false;
             panelBilingualBtn.classList.toggle('active', isBilingual);
-            panelBilingualBtn.title = isBilingual ? '专有名词双语备注：开启中（点击切换）' : '专有名词双语备注：已关闭（点击切换）';
+            syncContentInteractiveTitles();
           }
           const chosenTarget = (panelTargetLang && panelTargetLang.value) || targetLang || settings.defaultTargetLang || 'zh-CN';
           doTranslation(text, chosenEngine, chosenTarget, activeModel);
@@ -1476,7 +1502,7 @@ import { createPageTranslator } from './shared/page_translator.js';
     e.stopPropagation();
     isPinned = !isPinned;
     panelPinBtn.classList.toggle('active', isPinned);
-    panelPinBtn.title = isPinned ? '取消固定' : '固定浮窗';
+    syncContentInteractiveTitles();
   });
 
   // 专有名词双语对照开关
@@ -1487,7 +1513,7 @@ import { createPageTranslator } from './shared/page_translator.js';
         const nextVal = !(settings.enableBilingualNotation !== false);
         chrome.storage.local.set({ enableBilingualNotation: nextVal }, () => {
           panelBilingualBtn.classList.toggle('active', nextVal);
-          panelBilingualBtn.title = nextVal ? '专有名词双语备注：开启中（点击切换）' : '专有名词双语备注：已关闭（点击切换）';
+          syncContentInteractiveTitles();
           if (currentSelectedText && !translatePanel.classList.contains('hidden')) {
             const activeModel = panelModelSelect ? panelModelSelect.value : '';
             const chosenTarget = (panelTargetLang && panelTargetLang.value) || settings.defaultTargetLang || 'zh-CN';
@@ -1653,32 +1679,44 @@ import { createPageTranslator } from './shared/page_translator.js';
         pageTransLang.value = state.targetLang;
       }
 
-      if (pageTransToggleBtn) {
-        pageTransToggleBtn.textContent = state.visible ? '隐藏译文' : '显示译文';
-      }
-
-      if (pageTransStatus) {
-        if (state.fatalError) {
-          pageTransStatus.style.color = '#ef4444';
-          pageTransStatus.textContent = `已暂停: ${state.fatalError}`;
-          pageTransStatus.title = state.fatalError;
-        } else if (!state.visible) {
-          pageTransStatus.style.color = '';
-          pageTransStatus.textContent = '译文已隐藏';
-          pageTransStatus.title = '';
-        } else if (state.translating) {
-          pageTransStatus.style.color = '';
-          pageTransStatus.textContent = `翻译中 ${state.translatedCount}/${state.totalCount}`;
-          pageTransStatus.title = '';
-        } else {
-          pageTransStatus.style.color = '';
-          const suffix = state.failedCount > 0 ? ` (${state.failedCount}段失败)` : '';
-          pageTransStatus.textContent = `双语已开启 (${state.translatedCount}段)${suffix}`;
-          pageTransStatus.title = '';
-        }
-      }
+      renderPageTransBarStatus(state);
     }
   });
+
+  function renderPageTransBarStatus(state) {
+    if (!state) return;
+    if (pageTransToggleBtn) {
+      pageTransToggleBtn.textContent = t(state.visible ? 'content.barHide' : 'content.barShow', currentUiLang);
+    }
+    if (!pageTransStatus) return;
+    if (state.fatalError) {
+      pageTransStatus.style.color = '#ef4444';
+      pageTransStatus.textContent = t('content.barPaused', currentUiLang, { error: state.fatalError });
+      pageTransStatus.title = state.fatalError;
+    } else if (!state.visible) {
+      pageTransStatus.style.color = '';
+      pageTransStatus.textContent = t('content.barHidden', currentUiLang);
+      pageTransStatus.title = '';
+    } else if (state.translating) {
+      pageTransStatus.style.color = '';
+      pageTransStatus.textContent = t('content.barTranslating', currentUiLang, {
+        done: state.translatedCount,
+        total: state.totalCount
+      });
+      pageTransStatus.title = '';
+    } else {
+      pageTransStatus.style.color = '';
+      pageTransStatus.textContent = state.failedCount > 0
+        ? t('content.barEnabledFail', currentUiLang, { done: state.translatedCount, failed: state.failedCount })
+        : t('content.barEnabled', currentUiLang, { done: state.translatedCount });
+      pageTransStatus.title = '';
+    }
+  }
+
+  refreshPageTransUi = () => {
+    const st = pageTranslator.getState();
+    if (st && st.active) renderPageTransBarStatus(st);
+  };
 
   if (pageTransToggleBtn) {
     pageTransToggleBtn.addEventListener('click', (e) => {

@@ -9,6 +9,7 @@ import {
   normalizeChatEndpoint,
   escapeHtml
 } from './shared/constants.js';
+import { UI_LANG_KEY, DEFAULT_UI_LANG, normalizeUiLang, t, applyI18nToRoot } from './shared/i18n.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // 1. 侧边栏 Tab 切换逻辑
@@ -42,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 2. 绑定通用设置与官方服务 DOM 元素
+  const uiLangSelect = document.getElementById('ui-lang');
   const translationPersona = document.getElementById('translation-persona');
   const enableSelectionTranslate = document.getElementById('enable-selection-translate');
   const autoShowPanel = document.getElementById('auto-show-panel');
@@ -50,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const defaultTargetLang = document.getElementById('default-target-lang');
   const defaultEngine = document.getElementById('default-engine');
   const saveToast = document.getElementById('save-toast');
+  let currentUiLang = DEFAULT_UI_LANG;
   
   // 核心 AI 引擎 (默认展示智谱 GLM 永久免费)
   const glmApiKey = document.getElementById('glm-api-key');
@@ -192,8 +195,25 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // 3. 加载已有配置
+  function applyOptionsLanguage(lang) {
+    currentUiLang = normalizeUiLang(lang);
+    applyI18nToRoot(document, currentUiLang);
+    if (typeof renderDefaultEngineOptions === 'function') renderDefaultEngineOptions();
+    if (typeof renderCustomModels === 'function') renderCustomModels();
+    if (typeof loadTokenMonitorStats === 'function') loadTokenMonitorStats();
+    if (typeof renderGlossaryList === 'function') renderGlossaryList();
+    if (typeof loadBuiltinGlossary === 'function') loadBuiltinGlossary();
+    if (typeof updateSelectedUI === 'function') updateSelectedUI();
+    if (typeof checkFileSchemeAccess === 'function') checkFileSchemeAccess();
+    ['glm'].forEach((p) => {
+      const selectEl = document.getElementById(`${p}-model`);
+      if (typeof renderProviderModelUI === 'function') renderProviderModelUI(p, selectEl ? selectEl.value : null);
+    });
+  }
+
   function loadSettings() {
     chrome.storage.local.get({
+      [UI_LANG_KEY]: DEFAULT_UI_LANG,
       enableSelectionTranslate: true,
       autoShowPanel: false,
       enableBilingualNotation: true,
@@ -212,6 +232,11 @@ document.addEventListener('DOMContentLoaded', () => {
       pdfContextMenu: true,
       customModels: []
     }, (settings) => {
+      const uiLang = normalizeUiLang(settings[UI_LANG_KEY] || DEFAULT_UI_LANG);
+      if (uiLangSelect) uiLangSelect.value = uiLang;
+      applyI18nToRoot(document, uiLang);
+      currentUiLang = uiLang;
+
       if (translationPersona) translationPersona.value = settings.translationPersona || DEFAULT_PERSONA;
       if (enableSelectionTranslate) enableSelectionTranslate.checked = settings.enableSelectionTranslate;
       if (autoShowPanel) autoShowPanel.checked = settings.autoShowPanel;
@@ -268,7 +293,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const opt = document.createElement('option');
       opt.value = m;
       const isFree = (provider === 'glm') && isGlmFreeModel(m);
-      opt.textContent = isFree ? `${m} (免费)` : m;
+      const freeLabel = t('opt.dyn.freeTag', currentUiLang);
+      opt.textContent = isFree ? `${m} (${freeLabel})` : m;
       selectEl.appendChild(opt);
     });
 
@@ -292,8 +318,8 @@ document.addEventListener('DOMContentLoaded', () => {
       row.innerHTML = `
         <input type="checkbox" value="${safeModelId}" ${isChecked ? 'checked' : ''}>
         <span class="model-item-name" title="${safeModelId}">${safeModelId}</span>
-        ${isFree ? '<span class="model-item-free-tag">免费</span>' : ''}
-        ${isDefault ? '<span class="model-item-tag">默认</span>' : ''}
+        ${isFree ? `<span class="model-item-free-tag">${escapeHtml(t('opt.dyn.freeTag', currentUiLang))}</span>` : ''}
+        ${isDefault ? `<span class="model-item-tag">${escapeHtml(t('opt.dyn.defaultTag', currentUiLang))}</span>` : ''}
       `;
 
       const checkbox = row.querySelector('input');
@@ -508,6 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 4. 配置自动保存逻辑
   function saveSettings() {
     chrome.storage.local.set({
+      [UI_LANG_KEY]: uiLangSelect ? normalizeUiLang(uiLangSelect.value) : currentUiLang,
       enableSelectionTranslate: enableSelectionTranslate.checked,
       autoShowPanel: autoShowPanel.checked,
       enableBilingualNotation: enableBilingualNotation ? enableBilingualNotation.checked : true,
@@ -536,24 +563,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 免 Key 免费翻译引擎组
     const available = [
-      { value: 'google', label: 'Google 翻译 (免 Key)' },
-      { value: 'bing', label: 'Bing 翻译 (免 Key·微软)' }
+      { value: 'google', label: t('opt.dyn.googleFree', currentUiLang) },
+      { value: 'bing', label: t('opt.dyn.bingFree', currentUiLang) }
     ];
 
     // DeepL 翻译 (仅在配置了 Auth Key 或 自定义 Endpoint 时显示)
     if ((deeplApiKey && deeplApiKey.value.trim()) || (deeplEndpoint && deeplEndpoint.value.trim())) {
-      available.push({ value: 'deepl', label: 'DeepL 翻译 (精准自然)' });
+      available.push({ value: 'deepl', label: t('opt.dyn.deeplCustom', currentUiLang) });
     }
 
     // 智谱 GLM（免费 Flash 系列）
     if (glmApiKey && glmApiKey.value.trim()) {
       const model = glmModel ? glmModel.value : 'glm-4-flash';
-      available.push({ value: 'glm', label: `智谱 GLM (${model})` });
+      available.push({ value: 'glm', label: `智谱 GLM / Zhipu (${model})` });
     }
 
     // 官方词典 API
     if (youdaoAppKey && youdaoAppSecret && youdaoAppKey.value.trim() && youdaoAppSecret.value.trim()) {
-      available.push({ value: 'youdao', label: '有道智云 (官方词典 API)' });
+      available.push({ value: 'youdao', label: t('opt.dyn.youdaoApi', currentUiLang) });
     }
 
     // 自定义模型 (仅在已配置 API Key 或 Endpoint 时显示)
@@ -584,7 +611,7 @@ document.addEventListener('DOMContentLoaded', () => {
     customModelsList.innerHTML = '';
 
     if (customModels.length === 0) {
-      customModelsList.innerHTML = `<span style="font-size: 13px; color: #8e8e93;">暂无自定义模型。点击上方“+ 添加自定义模型”可接入 DeepSeek、Gemini、OpenRouter、OpenAI 或任意兼容服务。</span>`;
+      customModelsList.innerHTML = `<span style="font-size: 13px; color: #8e8e93;">${escapeHtml(t('opt.dyn.customEmpty', currentUiLang))}</span>`;
       return;
     }
 
@@ -603,6 +630,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const safeModelName = escapeHtml(m.modelName);
       const safeEndpoint = escapeHtml(m.endpoint);
       const safeId = escapeHtml(m.id);
+      const testLabel = currentUiLang === 'en' ? 'Test' : '测试';
+      const delLabel = currentUiLang === 'en' ? 'Delete' : '删除';
       item.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:2px;">
           <span style="font-weight:600; color:#1c1c1e;">${safeName} <span style="font-size:10.5px; font-weight:normal; background:rgba(0,122,255,0.1); color:#007AFF; padding:1px 6px; border-radius:4px; margin-left:4px;">${safeModelName}</span></span>
@@ -610,8 +639,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="custom-item-status" style="font-size:11px; margin-top:2px;"></span>
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
-          <button class="ios-button secondary-btn custom-item-test-btn" style="padding:5px 10px; font-size:12px;" data-id="${safeId}">测试</button>
-          <button class="ios-button custom-item-delete-btn" style="background:rgba(255,59,48,0.1); color:#FF3B30; padding:5px 10px; font-size:12px;" data-id="${safeId}">删除</button>
+          <button class="ios-button secondary-btn custom-item-test-btn" style="padding:5px 10px; font-size:12px;" data-id="${safeId}">${testLabel}</button>
+          <button class="ios-button custom-item-delete-btn" style="background:rgba(255,59,48,0.1); color:#FF3B30; padding:5px 10px; font-size:12px;" data-id="${safeId}">${delLabel}</button>
         </div>
       `;
 
@@ -621,7 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       testBtn.addEventListener('click', () => {
         testBtn.disabled = true;
-        statusSpan.textContent = '测试中...';
+        statusSpan.textContent = currentUiLang === 'en' ? 'Testing...' : '测试中...';
         statusSpan.style.color = '#007AFF';
 
         chrome.runtime.sendMessage({
@@ -660,6 +689,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // 界面语言实时切换监听
+  if (uiLangSelect) {
+    uiLangSelect.addEventListener('change', () => {
+      applyOptionsLanguage(uiLangSelect.value);
+      saveSettings();
+    });
+  }
+
   // 监听输入并实时保存及动态刷新默认引擎列表
   const inputsToWatch = [
     translationPersona, enableSelectionTranslate, autoShowPanel, enableBilingualNotation, triggerMode, defaultTargetLang, defaultEngine,
@@ -693,10 +730,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (chrome.extension && chrome.extension.isAllowedFileSchemeAccess && fileSchemeStatusDesc) {
       chrome.extension.isAllowedFileSchemeAccess((isAllowed) => {
         if (isAllowed) {
-          fileSchemeStatusDesc.textContent = '已授权：Chrome 访问本地 PDF (file://) 时可自动无缝接管';
+          fileSchemeStatusDesc.textContent = t('opt.dyn.fileSchemeAllowed', currentUiLang);
           fileSchemeStatusDesc.style.color = '#34c759';
         } else {
-          fileSchemeStatusDesc.textContent = '未授权：无法自动拦截本地文件，需在扩展管理页开启“允许访问文件网址”';
+          fileSchemeStatusDesc.textContent = t('opt.dyn.fileSchemeDenied', currentUiLang);
           fileSchemeStatusDesc.style.color = '#ff9500';
         }
       });
@@ -867,7 +904,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateSelectedUI() {
     const count = selectedModelMap.size;
     if (modalSelectedCountBadge) {
-      modalSelectedCountBadge.textContent = `已选 ${count} 个`;
+      modalSelectedCountBadge.textContent = t('opt.dyn.selectedCount', currentUiLang, { count });
       modalSelectedCountBadge.style.color = count > 0 ? '#10b981' : '#007AFF';
     }
     if (pickerCountSelected) {
@@ -876,9 +913,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (modalSaveBtn) {
       if (count > 0) {
-        modalSaveBtn.textContent = `保存已选模型 (${count} 个)`;
+        modalSaveBtn.textContent = t('opt.dyn.saveSelected', currentUiLang, { count });
       } else {
-        modalSaveBtn.textContent = '保存并添加模型';
+        modalSaveBtn.textContent = t('opt.modal.saveBtn', currentUiLang);
       }
     }
 
@@ -986,11 +1023,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const emptyTip = document.createElement('div');
       emptyTip.className = 'picker-empty-tip';
       emptyTip.textContent = q
-        ? `未搜索到匹配模型。点击右上角“+ 添加”可直接添加 “${q}” 为自定义 ID`
-        : (modalPickerFilter === 'selected' ? '暂未选择模型，可切回“全部”或“仅看免费”挑选' : '当前分类暂无可用模型');
+        ? t('opt.dyn.pickerNoMatch', currentUiLang, { query: q })
+        : (modalPickerFilter === 'selected' ? t('opt.dyn.pickerNoSelected', currentUiLang) : t('opt.dyn.pickerNoCategory', currentUiLang));
       modalPickerList.appendChild(emptyTip);
       if (modalToggleSelectAllBtn && modalToggleSelectAllText) {
-        modalToggleSelectAllText.textContent = '全选';
+        modalToggleSelectAllText.textContent = t('opt.engines.selectAll', currentUiLang);
         modalToggleSelectAllBtn.classList.remove('is-all-selected');
       }
       return;
@@ -999,9 +1036,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // 动态同步弹窗模型选择器的“全选 / 取消全选”状态
     if (modalToggleSelectAllBtn && modalToggleSelectAllText) {
       const isAllSelected = filtered.length > 0 && filtered.every(m => selectedModelMap.has(m.id));
-      modalToggleSelectAllText.textContent = isAllSelected ? '取消全选' : '全选';
+      modalToggleSelectAllText.textContent = isAllSelected
+        ? t('opt.engines.unselectAll', currentUiLang)
+        : t('opt.engines.selectAll', currentUiLang);
       modalToggleSelectAllBtn.classList.toggle('is-all-selected', isAllSelected);
-      modalToggleSelectAllBtn.title = isAllSelected ? '点击取消全选' : '点击全选当前列表模型';
+      modalToggleSelectAllBtn.title = isAllSelected
+        ? t('opt.dyn.pickerUnselectAllTitle', currentUiLang)
+        : t('opt.dyn.pickerSelectAllTitle', currentUiLang);
     }
 
     // 默认未输入搜索词时展示前 80 项，有搜索词展示前 50 项
@@ -1024,13 +1065,13 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="picker-item-title-row">
             ${providerPrefix ? `<span class="picker-provider-badge">${escapeHtml(providerPrefix)}</span>` : ''}
             <span class="picker-item-id">${escapeHtml(shortModelId)}</span>
-            ${item.isFree ? '<span class="picker-free-badge">免费</span>' : ''}
+            ${item.isFree ? `<span class="picker-free-badge">${escapeHtml(t('opt.dyn.freeTag', currentUiLang))}</span>` : ''}
             ${ctxBadge ? `<span class="picker-ctx-badge">${escapeHtml(ctxBadge)}</span>` : ''}
           </div>
           ${item.name && item.name !== item.id ? `<span class="picker-item-desc" title="${safeItemName}">${safeItemName}</span>` : ''}
         </div>
         <button type="button" class="picker-add-btn ${isSelected ? 'added' : ''}">
-          ${isSelected ? '✓ 已选' : '+ 添加'}
+          ${isSelected ? escapeHtml(t('opt.dyn.added', currentUiLang)) : escapeHtml(t('opt.dyn.add', currentUiLang))}
         </button>
       `;
 
@@ -1064,7 +1105,7 @@ document.addEventListener('DOMContentLoaded', () => {
       moreTip.style.color = '#64748b';
       moreTip.style.textAlign = 'center';
       moreTip.style.background = '#f8fafc';
-      moreTip.textContent = `已显示前 ${maxShow} 个模型，输入关键词或切换“仅看免费”可精准定位其余模型 (共 ${filtered.length} 个)`;
+      moreTip.textContent = t('opt.dyn.pickerMoreTip', currentUiLang, { maxShow, total: filtered.length });
       modalPickerList.appendChild(moreTip);
     }
 
@@ -1773,19 +1814,19 @@ document.addEventListener('DOMContentLoaded', () => {
       : TOKEN_LIMIT_DEFAULTS.dailyTokenHardLimit;
 
     if (tokenStatTodayTokens) tokenStatTodayTokens.textContent = todayTokens.toLocaleString();
-    if (tokenStatTodayCalls) tokenStatTodayCalls.textContent = `${todayCalls} 次`;
+    if (tokenStatTodayCalls) tokenStatTodayCalls.textContent = t('opt.dyn.callsCount', currentUiLang, { count: todayCalls });
     if (tokenStatTotalTokens) tokenStatTotalTokens.textContent = totalTokens.toLocaleString();
 
     if (tokenHardLimitBadge) {
       tokenHardLimitBadge.textContent = hardLimit > 0
-        ? `熔断上限: ${hardLimit.toLocaleString()}`
-        : '熔断保护已关闭';
+        ? t('opt.dyn.hardLimitOn', currentUiLang, { limit: hardLimit.toLocaleString() })
+        : t('opt.dyn.hardLimitOff', currentUiLang);
     }
 
     if (tokenProgressText) {
       tokenProgressText.textContent = warnLimit > 0
         ? `${todayTokens.toLocaleString()} / ${warnLimit.toLocaleString()} Tokens`
-        : `${todayTokens.toLocaleString()} Tokens (预警已关闭)`;
+        : t('opt.dyn.warnOffProgress', currentUiLang, { tokens: todayTokens.toLocaleString() });
     }
     if (tokenProgressBar) {
       const denom = warnLimit > 0 ? warnLimit : (hardLimit > 0 ? hardLimit : 0);
@@ -1810,10 +1851,10 @@ document.addEventListener('DOMContentLoaded', () => {
           glm: '智谱 GLM',
           gemini: 'Gemini',
           deepseek: 'DeepSeek',
-          ai_custom: '自定义 AI'
+          ai_custom: t('opt.dyn.customAiLabel', currentUiLang)
         };
         tokenEngineBreakdown.innerHTML = entries.map(([eng, count]) => {
-          const displayEng = ENGINE_LABEL_MAP[eng] || (eng.startsWith('custom_') ? '自定义模型' : eng);
+          const displayEng = ENGINE_LABEL_MAP[eng] || (eng.startsWith('custom_') ? t('opt.dyn.customModelLabel', currentUiLang) : eng);
           return `<span class="token-engine-pill">${escapeHtml(displayEng)}: <strong>${Number(count).toLocaleString()}</strong></span>`;
         }).join('');
         tokenEngineBreakdown.classList.remove('hidden');
@@ -1931,9 +1972,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const builtinGlossaryCount = document.getElementById('builtin-glossary-count');
   const builtinGlossaryTbody = document.getElementById('builtin-glossary-tbody');
 
-  const PERSONA_BADGE_MAP = {
-    biochem: '生化 / 化学',
-    economics: '经济 / 金融'
+  const getPersonaBadgeLabel = (persona) => {
+    if (persona === 'biochem') return t('opt.dyn.personaBiochem', currentUiLang);
+    if (persona === 'economics') return t('opt.dyn.personaEconomics', currentUiLang);
+    return persona || t('opt.dyn.personaGeneral', currentUiLang);
   };
 
   function loadBuiltinGlossary() {
@@ -1944,7 +1986,7 @@ document.addEventListener('DOMContentLoaded', () => {
       { action: 'searchBuiltinTerms', query, persona, limit: 60 },
       (resp) => {
         if (chrome.runtime.lastError || !resp) {
-          builtinGlossaryTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8e8e93;padding:18px;">内置词典暂不可用</td></tr>';
+          builtinGlossaryTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#8e8e93;padding:18px;">${escapeHtml(t('opt.dyn.builtinUnavailable', currentUiLang))}</td></tr>`;
           return;
         }
         const items = Array.isArray(resp.items) ? resp.items : [];
@@ -1953,13 +1995,14 @@ document.addEventListener('DOMContentLoaded', () => {
           builtinGlossaryCount.textContent = Number(total).toLocaleString();
         }
         if (items.length === 0) {
-          builtinGlossaryTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8e8e93;padding:18px;">未找到匹配的内置术语</td></tr>';
+          builtinGlossaryTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#8e8e93;padding:18px;">${escapeHtml(t('opt.dyn.builtinEmpty', currentUiLang))}</td></tr>`;
           return;
         }
         builtinGlossaryTbody.innerHTML = items.map((item) => {
+          const badge = getPersonaBadgeLabel(item.persona);
           const domainLabel = item.category
-            ? `${PERSONA_BADGE_MAP[item.persona] || item.persona || '通用'} · ${item.category}`
-            : (PERSONA_BADGE_MAP[item.persona] || item.persona || '通用');
+            ? `${badge} · ${item.category}`
+            : badge;
           return `<tr>` +
             `<td>${escapeHtml(domainLabel)}</td>` +
             `<td><strong>${escapeHtml(item.en || '')}</strong></td>` +

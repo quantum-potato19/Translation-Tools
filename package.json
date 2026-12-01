@@ -1,7 +1,7 @@
 {
   "name": "translate-fy",
-  "version": "1.0.3",
-  "description": "极简优雅的划词翻译、AI 智能查词与长文档 PDF 沉浸式阅读 Chrome 扩展",
+  "version": "1.0.4",
+  "description": "极简优雅的划词翻译、网页双语对照、AI 智能查词与长文档 PDF 沉浸式阅读 Chrome 扩展",
   "type": "module",
   "scripts": {
     "dev": "vite",

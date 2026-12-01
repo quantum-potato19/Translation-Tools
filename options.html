@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-i18n-title="opt.docTitle">
 <head>
   <meta charset="UTF-8">
   <title>Translate FY - 设置</title>
@@ -14,12 +14,12 @@
         <h2>Translate FY</h2>
       </div>
       <nav class="sidebar-menu">
-        <a href="#general" class="menu-item active" data-tab="general">通用设置</a>
-        <a href="#engines" class="menu-item" data-tab="engines">翻译引擎</a>
-        <a href="#glossary" class="menu-item" data-tab="glossary">自定义术语表</a>
-        <a href="#pdf-settings" class="menu-item" data-tab="pdf-settings">PDF 阅读器</a>
-        <a href="#storage" class="menu-item" data-tab="storage">存储空间管理</a>
-        <a href="#about" class="menu-item" data-tab="about">关于</a>
+        <a href="#general" class="menu-item active" data-tab="general" data-i18n="opt.nav.general">通用设置</a>
+        <a href="#engines" class="menu-item" data-tab="engines" data-i18n="opt.nav.engines">翻译引擎</a>
+        <a href="#glossary" class="menu-item" data-tab="glossary" data-i18n="opt.nav.glossary">自定义术语表</a>
+        <a href="#pdf-settings" class="menu-item" data-tab="pdf-settings" data-i18n="opt.nav.pdf">PDF 阅读器</a>
+        <a href="#storage" class="menu-item" data-tab="storage" data-i18n="opt.nav.storage">存储空间管理</a>
+        <a href="#about" class="menu-item" data-tab="about" data-i18n="opt.nav.about">关于</a>
       </nav>
     </aside>
 
@@ -27,12 +27,22 @@
     <main class="main-content">
       <!-- General Tab -->
       <section id="general-tab" class="tab-pane active">
-        <h1 class="page-title">通用设置</h1>
+        <h1 class="page-title" data-i18n="opt.general.title">通用设置</h1>
         <div class="ios-card">
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">启用划词翻译</span>
-              <span class="setting-desc">在网页中选中文字时显示翻译图标</span>
+              <span class="setting-title" data-i18n="opt.general.uiLangTitle">界面语言 (Interface Language)</span>
+              <span class="setting-desc" data-i18n="opt.general.uiLangDesc">切换扩展设置、弹窗、网页浮窗、PDF 阅读器及右键菜单的显示语言</span>
+            </div>
+            <select id="ui-lang" class="ios-select">
+              <option value="zh-CN" data-i18n="opt.general.uiLangZh">简体中文</option>
+              <option value="en" data-i18n="opt.general.uiLangEn">English</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="opt.general.enableSelTitle">启用划词翻译</span>
+              <span class="setting-desc" data-i18n="opt.general.enableSelDesc">在网页中选中文字时显示翻译图标</span>
             </div>
             <label class="ios-switch">
               <input type="checkbox" id="enable-selection-translate" checked>
@@ -41,8 +51,8 @@
           </div>
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">自动展示浮窗</span>
-              <span class="setting-desc">划词后不需要点击图标，直接展示翻译结果</span>
+              <span class="setting-title" data-i18n="opt.general.autoShowTitle">自动展示浮窗</span>
+              <span class="setting-desc" data-i18n="opt.general.autoShowDesc">划词后不需要点击图标，直接展示翻译结果</span>
             </div>
             <label class="ios-switch">
               <input type="checkbox" id="auto-show-panel">
@@ -51,8 +61,8 @@
           </div>
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">划词专有名词双语备注</span>
-              <span class="setting-desc">在划词翻译结果中，对核心学术专名保留【中文定名 (英文原文/缩写)】对照</span>
+              <span class="setting-title" data-i18n="opt.general.bilingualTitle">划词专有名词双语备注</span>
+              <span class="setting-desc" data-i18n="opt.general.bilingualDesc">在划词翻译结果中，对核心学术专名保留【中文定名 (英文原文/缩写)】对照</span>
             </div>
             <label class="ios-switch">
               <input type="checkbox" id="enable-bilingual-notation" checked>
@@ -61,30 +71,30 @@
           </div>
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">划词触发快捷键</span>
-              <span class="setting-desc">避免日常选中文本或复制时意外弹出</span>
+              <span class="setting-title" data-i18n="opt.general.triggerTitle">划词触发快捷键</span>
+              <span class="setting-desc" data-i18n="opt.general.triggerDesc">避免日常选中文本或复制时意外弹出</span>
             </div>
             <select id="trigger-mode" class="ios-select">
-              <option value="direct">直接划词触发</option>
-              <option value="alt">按住 Alt (Option) 划词</option>
-              <option value="ctrl">按住 Ctrl (Command) 划词</option>
+              <option value="direct" data-i18n="opt.general.triggerDirect">直接划词触发</option>
+              <option value="alt" data-i18n="opt.general.triggerAlt">按住 Alt (Option) 划词</option>
+              <option value="ctrl" data-i18n="opt.general.triggerCtrl">按住 Ctrl (Command) 划词</option>
             </select>
           </div>
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">学术与翻译专家角色</span>
-              <span class="setting-desc">指定学科权威词库注入与术语审定原则 (生化、经济金融或通用)</span>
+              <span class="setting-title" data-i18n="opt.general.personaTitle">学术与翻译专家角色</span>
+              <span class="setting-desc" data-i18n="opt.general.personaDesc">指定学科权威词库注入与术语审定原则 (生化、经济金融或通用)</span>
             </div>
             <select id="translation-persona" class="ios-select">
-              <option value="general">默认通用翻译 (通俗易懂，无专业束缚)</option>
-              <option value="biochem">生化与分子生物学专家 (3100+权威生化术语与CAS/酶切保护)</option>
-              <option value="economics">经济学与金融学专家 (顶刊规范，计量与宏微观术语对齐)</option>
+              <option value="general" data-i18n="opt.general.personaGeneral">默认通用翻译 (通俗易懂，无专业束缚)</option>
+              <option value="biochem" data-i18n="opt.general.personaBiochem">生化与分子生物学专家 (4,700+ 权威术语与 CAS/酶切保护)</option>
+              <option value="economics" data-i18n="opt.general.personaEconomics">经济学与金融学专家 (顶刊规范，计量与宏微观术语对齐)</option>
             </select>
           </div>
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">默认翻译目标语言</span>
-              <span class="setting-desc">翻译文本时的默认输出语言</span>
+              <span class="setting-title" data-i18n="opt.general.targetLangTitle">默认翻译目标语言</span>
+              <span class="setting-desc" data-i18n="opt.general.targetLangDesc">翻译文本时的默认输出语言</span>
             </div>
             <select id="default-target-lang" class="ios-select">
               <option value="zh-CN">中文(简体)</option>
@@ -110,12 +120,12 @@
 
       <!-- Engines Tab -->
       <section id="engines-tab" class="tab-pane">
-        <h1 class="page-title">翻译引擎配置</h1>
+        <h1 class="page-title" data-i18n="opt.engines.title">翻译引擎配置</h1>
         <div class="ios-card">
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">默认翻译引擎</span>
-              <span class="setting-desc">划词及Popup翻译默认使用的翻译服务</span>
+              <span class="setting-title" data-i18n="opt.engines.defaultEngineTitle">默认翻译引擎</span>
+              <span class="setting-desc" data-i18n="opt.engines.defaultEngineDesc">划词及 Popup 翻译默认使用的翻译服务</span>
             </div>
             <select id="default-engine" class="ios-select">
               <option value="google">Google 翻译 (免 Key)</option>
@@ -123,42 +133,42 @@
           </div>
         </div>
 
-        <h2 class="section-subtitle">AI 与核心翻译服务</h2>
+        <h2 class="section-subtitle" data-i18n="opt.engines.sectionCore">AI 与核心翻译服务</h2>
         <div class="ios-card">
           <!-- 智谱 GLM (4 / 4.5 / 4.7 / 4.6V Flash 免费) -->
           <div class="setting-group" style="padding-bottom: 16px;">
             <div class="setting-input-header">
-              <span class="setting-title" style="font-weight:600;">智谱 GLM（4 / 4.5 / 4.7 / 4.6V Flash 免费）</span>
+              <span class="setting-title" style="font-weight:600;" data-i18n="opt.engines.glmTitle">智谱 GLM（4 / 4.5 / 4.7 / 4.6V Flash 免费）</span>
               <div style="display: flex; gap: 8px; align-items: center;">
-                <button type="button" class="fetch-models-btn" data-provider="glm">获取模型列表</button>
-                <a href="https://open.bigmodel.cn/" target="_blank" class="ios-link">获取免费 Key</a>
+                <button type="button" class="fetch-models-btn" data-provider="glm" data-i18n="opt.engines.fetchBtn">获取模型列表</button>
+                <a href="https://open.bigmodel.cn/" target="_blank" class="ios-link" data-i18n="opt.engines.glmFreeKey">获取免费 Key</a>
               </div>
             </div>
-            <input type="password" id="glm-api-key" placeholder="输入智谱 API Key (4 / 4.5 / 4.7 / 4.6V Flash 官方模型免费)" class="ios-input" style="margin-bottom: 8px;">
+            <input type="password" id="glm-api-key" placeholder="输入智谱 API Key (4 / 4.5 / 4.7 / 4.6V Flash 官方模型免费)" data-i18n-placeholder="opt.engines.glmPlaceholder" class="ios-input" style="margin-bottom: 8px;">
             <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
-              <span style="font-size: 13px; color: #8e8e93; min-width: 65px;">默认模型:</span>
+              <span style="font-size: 13px; color: #8e8e93; min-width: 65px;" data-i18n="opt.engines.defaultModel">默认模型:</span>
               <select id="glm-model" class="ios-select" style="flex: 1;">
                 <option value="glm-4-flash">glm-4-flash (官方免费·推荐)</option>
                 <option value="glm-4.5-flash">glm-4.5-flash (官方免费·高性能)</option>
                 <option value="glm-4.7-flash">glm-4.7-flash (官方免费·强推理)</option>
                 <option value="glm-4.6v-flash">glm-4.6v-flash (官方免费·多模态视觉)</option>
               </select>
-              <button type="button" class="toggle-models-list-btn ios-button secondary-btn" data-target="glm-models-panel" style="padding: 6px 10px; font-size: 12px;">管理模型</button>
+              <button type="button" class="toggle-models-list-btn ios-button secondary-btn" data-target="glm-models-panel" style="padding: 6px 10px; font-size: 12px;" data-i18n="opt.engines.manageModelsBtn">管理模型</button>
             </div>
             <div id="glm-models-panel" class="provider-models-panel hidden">
               <div class="models-panel-header">
-                <span class="models-panel-title">选择启用并在浮窗/Popup中展示的模型（免费标注不含 FlashX 付费版，费率以 bigmodel.cn/pricing 为准）：</span>
+                <span class="models-panel-title" data-i18n="opt.engines.modelsPanelTitle">选择启用并在浮窗/Popup中展示的模型（免费标注不含 FlashX 付费版，费率以 bigmodel.cn/pricing 为准）：</span>
                 <span id="glm-status" class="model-status-text"></span>
               </div>
               <div class="models-filter-bar">
                 <button type="button" class="toggle-select-all-models-btn" data-provider="glm" title="全选 / 取消全选">
                   <svg class="select-all-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-                  <span class="select-all-text">全选</span>
+                  <span class="select-all-text" data-i18n="opt.engines.selectAll">全选</span>
                 </button>
-                <input type="text" class="models-search-input" placeholder="搜索可用模型..." data-list="glm-checkbox-list">
+                <input type="text" class="models-search-input" placeholder="搜索可用模型..." data-i18n-placeholder="opt.engines.searchModelsPh" data-list="glm-checkbox-list">
                 <div class="models-manual-add">
-                  <input type="text" id="glm-custom-model-input" placeholder="手动添加模型 ID" class="models-add-input">
-                  <button type="button" class="add-model-id-btn ios-button secondary-btn" data-provider="glm">+ 添加</button>
+                  <input type="text" id="glm-custom-model-input" placeholder="手动添加模型 ID" data-i18n-placeholder="opt.engines.addModelPh" class="models-add-input">
+                  <button type="button" class="add-model-id-btn ios-button secondary-btn" data-provider="glm" data-i18n="opt.engines.addBtn">+ 添加</button>
                 </div>
               </div>
               <div id="glm-checkbox-list" class="models-checkbox-list"></div>
@@ -168,30 +178,30 @@
           <!-- DeepL 翻译配置 (一次性 1 百万字符额度) -->
           <div class="setting-group" style="padding-top: 16px; padding-bottom: 16px; border-top: 1px solid rgba(0,0,0,0.04);">
             <div class="setting-input-header">
-              <span class="setting-title" style="font-weight:600;">DeepL 翻译 (精准自然·一次性 1 百万字符额度)</span>
-              <a href="https://www.deepl.com/pro-api" target="_blank" class="ios-link">获取 DeepL 官方 API Key</a>
+              <span class="setting-title" style="font-weight:600;" data-i18n="opt.engines.deeplTitle">DeepL 翻译 (精准自然·一次性 1 百万字符额度)</span>
+              <a href="https://www.deepl.com/pro-api" target="_blank" class="ios-link" data-i18n="opt.engines.deeplGetKey">获取 DeepL 官方 API Key</a>
             </div>
-            <input type="password" id="deepl-api-key" placeholder="输入 DeepL API Key (选填，享一次性 100 万字符额度，留空默认使用内置免 Key 免费通道)" class="ios-input" style="margin-bottom: 8px;">
-            <input type="text" id="deepl-endpoint" placeholder="自定义端点 (选填，例如自建 DeepLX: http://localhost:1188/translate)" class="ios-input">
+            <input type="password" id="deepl-api-key" placeholder="输入 DeepL API Key (选填，享一次性 100 万字符额度，留空默认使用内置免 Key 免费通道)" data-i18n-placeholder="opt.engines.deeplKeyPh" class="ios-input" style="margin-bottom: 8px;">
+            <input type="text" id="deepl-endpoint" placeholder="自定义端点 (选填，例如自建 DeepLX: http://localhost:1188/translate)" data-i18n-placeholder="opt.engines.deeplEndpointPh" class="ios-input">
           </div>
 
           <!-- 有道智云 -->
           <div class="setting-group" style="padding-top: 16px; border-top: 1px solid rgba(0,0,0,0.04);">
             <div class="setting-input-header">
-              <span class="setting-title" style="font-weight:600;">有道智云 (官方词典 API)</span>
-              <a href="https://ai.youdao.com/" target="_blank" class="ios-link">获取免费额度 Key</a>
+              <span class="setting-title" style="font-weight:600;" data-i18n="opt.engines.youdaoTitle">有道智云 (官方词典 API)</span>
+              <a href="https://ai.youdao.com/" target="_blank" class="ios-link" data-i18n="opt.engines.youdaoGetKey">获取免费额度 Key</a>
             </div>
-            <input type="text" id="youdao-app-key" placeholder="输入有道应用 ID (AppKey)" class="ios-input" style="margin-bottom: 8px;">
-            <input type="password" id="youdao-app-secret" placeholder="输入有道应用密钥 (AppSecret)" class="ios-input">
+            <input type="text" id="youdao-app-key" placeholder="输入有道应用 ID (AppKey)" data-i18n-placeholder="opt.engines.youdaoKeyPh" class="ios-input" style="margin-bottom: 8px;">
+            <input type="password" id="youdao-app-secret" placeholder="输入有道应用密钥 (AppSecret)" data-i18n-placeholder="opt.engines.youdaoSecretPh" class="ios-input">
           </div>
         </div>
 
-        <h2 class="section-subtitle">自定义模型管理</h2>
+        <h2 class="section-subtitle" data-i18n="opt.engines.customSection">自定义模型管理</h2>
         <div class="ios-card">
           <div class="setting-item" style="border-bottom: none; align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px;">
             <div style="display: flex; width: 100%; justify-content: space-between; align-items: center;">
-              <span class="setting-title" style="font-weight:600;">自定义模型列表</span>
-              <button id="add-custom-btn" class="ios-button secondary-btn" style="padding: 6px 12px; font-size: 13px;">+ 添加自定义模型</button>
+              <span class="setting-title" style="font-weight:600;" data-i18n="opt.engines.customListTitle">自定义模型列表</span>
+              <button id="add-custom-btn" class="ios-button secondary-btn" style="padding: 6px 12px; font-size: 13px;" data-i18n="opt.engines.addCustomBtn">+ 添加自定义模型</button>
             </div>
             <div id="custom-models-list" style="width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
               <!-- 动态添加 -->
@@ -199,20 +209,20 @@
           </div>
         </div>
 
-        <h2 id="token-monitor-section" class="section-subtitle">Token 用量与防滥用监控</h2>
+        <h2 id="token-monitor-section" class="section-subtitle" data-i18n="opt.token.section">Token 用量与防滥用监控</h2>
         <div class="ios-card" style="padding: 16px;">
           <!-- 统计指标网格 -->
           <div class="token-metrics-grid">
             <div style="background: rgba(0,122,255,0.06); border: 1px solid rgba(0,122,255,0.15); border-radius: 10px; padding: 12px 14px;">
-              <span style="font-size: 12px; color: #007AFF; font-weight: 500;">今日 Token 消耗</span>
+              <span style="font-size: 12px; color: #007AFF; font-weight: 500;" data-i18n="opt.token.todayTokens">今日 Token 消耗</span>
               <div id="token-stat-today-tokens" style="font-size: 20px; font-weight: 700; color: #1c1c1e; margin-top: 4px;">0</div>
             </div>
             <div style="background: rgba(52,199,89,0.06); border: 1px solid rgba(52,199,89,0.15); border-radius: 10px; padding: 12px 14px;">
-              <span style="font-size: 12px; color: #34C759; font-weight: 500;">今日 AI 调用次数</span>
+              <span style="font-size: 12px; color: #34C759; font-weight: 500;" data-i18n="opt.token.todayCalls">今日 AI 调用次数</span>
               <div id="token-stat-today-calls" style="font-size: 20px; font-weight: 700; color: #1c1c1e; margin-top: 4px;">0 次</div>
             </div>
             <div style="background: rgba(88,86,214,0.06); border: 1px solid rgba(88,86,214,0.15); border-radius: 10px; padding: 12px 14px;">
-              <span style="font-size: 12px; color: #5856D6; font-weight: 500;">累计总消耗 Tokens</span>
+              <span style="font-size: 12px; color: #5856D6; font-weight: 500;" data-i18n="opt.token.totalTokens">累计总消耗 Tokens</span>
               <div id="token-stat-total-tokens" style="font-size: 20px; font-weight: 700; color: #1c1c1e; margin-top: 4px;">0</div>
             </div>
           </div>
@@ -220,7 +230,7 @@
           <!-- 用量进度条 -->
           <div style="margin-bottom: 14px;">
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #636366; margin-bottom: 6px; gap: 8px; flex-wrap: wrap;">
-              <span>今日消耗进度 <span id="token-hard-limit-badge" class="token-hard-limit-badge"></span></span>
+              <span><span data-i18n="opt.token.todayProgress">今日消耗进度</span> <span id="token-hard-limit-badge" class="token-hard-limit-badge"></span></span>
               <span id="token-progress-text">0 / 50,000 Tokens</span>
             </div>
             <div style="width: 100%; height: 7px; background: rgba(0,0,0,0.06); border-radius: 4px; overflow: hidden;">
@@ -228,7 +238,7 @@
             </div>
             <div id="token-engine-breakdown" class="token-engine-pills hidden"></div>
             <div id="token-history-wrap" class="token-history-wrap hidden">
-              <div class="token-history-title">近 7 日 Token 消耗趋势</div>
+              <div class="token-history-title" data-i18n="opt.token.historyTitle">近 7 日 Token 消耗趋势</div>
               <div id="token-history-chart" class="token-history-chart"></div>
             </div>
           </div>
@@ -236,23 +246,23 @@
           <!-- 阈值安全控制 -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
             <div>
-              <label for="token-warn-limit-input" style="display: block; font-size: 12.5px; font-weight: 500; color: #1c1c1e; margin-bottom: 4px;">每日用量桌面预警阈值</label>
-              <input type="number" id="token-warn-limit-input" min="0" step="5000" class="ios-input" placeholder="例如 50000 (填 0 禁用)">
-              <span style="font-size: 11px; color: #8e8e93;">达到此数值时发送桌面通知，填 0 禁用预警</span>
+              <label for="token-warn-limit-input" style="display: block; font-size: 12.5px; font-weight: 500; color: #1c1c1e; margin-bottom: 4px;" data-i18n="opt.token.warnLabel">每日用量桌面预警阈值</label>
+              <input type="number" id="token-warn-limit-input" min="0" step="5000" class="ios-input" placeholder="例如 50000 (填 0 禁用)" data-i18n-placeholder="opt.token.warnPh">
+              <span style="font-size: 11px; color: #8e8e93;" data-i18n="opt.token.warnHint">达到此数值时发送桌面通知，填 0 禁用预警</span>
             </div>
             <div>
-              <label for="token-hard-limit-input" style="display: block; font-size: 12.5px; font-weight: 500; color: #1c1c1e; margin-bottom: 4px;">每日硬限制熔断保护阈值</label>
-              <input type="number" id="token-hard-limit-input" min="0" step="10000" class="ios-input" placeholder="例如 200000 (填 0 禁用)">
-              <span style="font-size: 11px; color: #8e8e93;">达到此数值自动拦截后续 AI 请求以防超额，填 0 禁用</span>
+              <label for="token-hard-limit-input" style="display: block; font-size: 12.5px; font-weight: 500; color: #1c1c1e; margin-bottom: 4px;" data-i18n="opt.token.hardLabel">每日硬限制熔断保护阈值</label>
+              <input type="number" id="token-hard-limit-input" min="0" step="10000" class="ios-input" placeholder="例如 200000 (填 0 禁用)" data-i18n-placeholder="opt.token.hardPh">
+              <span style="font-size: 11px; color: #8e8e93;" data-i18n="opt.token.hardHint">达到此数值自动拦截后续 AI 请求以防超额，填 0 禁用</span>
             </div>
           </div>
 
           <!-- 操作按钮栏 -->
           <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 12px; flex-wrap: wrap; gap: 8px;">
-            <span style="font-size: 11.5px; color: #8e8e93;">轻量化监控：零外部包依赖，数据纯本地滚动留存 7 天</span>
+            <span style="font-size: 11.5px; color: #8e8e93;" data-i18n="opt.token.footerNote">轻量化监控：零外部包依赖，数据纯本地滚动留存 7 天</span>
             <div style="display: flex; gap: 8px;">
-              <button type="button" id="token-reset-today-btn" class="ios-button secondary-btn" style="padding: 5px 12px; font-size: 12px;">重置今日统计</button>
-              <button type="button" id="token-reset-all-btn" class="ios-button danger-btn" style="padding: 5px 12px; font-size: 12px;">清空全部记录</button>
+              <button type="button" id="token-reset-today-btn" class="ios-button secondary-btn" style="padding: 5px 12px; font-size: 12px;" data-i18n="opt.token.resetToday">重置今日统计</button>
+              <button type="button" id="token-reset-all-btn" class="ios-button danger-btn" style="padding: 5px 12px; font-size: 12px;" data-i18n="opt.token.resetAll">清空全部记录</button>
             </div>
           </div>
         </div>
@@ -260,29 +270,29 @@
 
       <!-- Glossary Tab (自定义术语库管理) -->
       <section id="glossary-tab" class="tab-pane">
-        <h1 class="page-title">自定义科研术语库</h1>
-        <p class="section-desc" style="color: #636366; font-size: 13px; margin: -8px 0 16px 0;">
+        <h1 class="page-title" data-i18n="opt.glossary.title">自定义科研术语库</h1>
+        <p class="section-desc" style="color: #636366; font-size: 13px; margin: -8px 0 16px 0;" data-i18n="opt.glossary.desc">
           自定义术语拥有最高命中优先级（优先于系统内置 4,700+ 词典）。在划词和 PDF 翻译时将严格遵循您的定名规范。
         </p>
 
         <!-- 添加词条卡片 -->
         <div class="ios-card" style="padding: 16px;">
-          <h3 style="margin: 0 0 12px 0; font-size: 15px; font-weight: 600;">添加新术语</h3>
+          <h3 style="margin: 0 0 12px 0; font-size: 15px; font-weight: 600;" data-i18n="opt.glossary.addTitle">添加新术语</h3>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-            <input type="text" id="glossary-add-term" placeholder="英文原词 (如 CRISPR-Cas9)" class="ios-input">
-            <input type="text" id="glossary-add-zh" placeholder="规范中文译名 (如 规律间隔短回文重复序列系统)" class="ios-input">
+            <input type="text" id="glossary-add-term" placeholder="英文原词 (如 CRISPR-Cas9)" data-i18n-placeholder="opt.glossary.termPh" class="ios-input">
+            <input type="text" id="glossary-add-zh" placeholder="规范中文译名 (如 规律间隔短回文重复序列系统)" data-i18n-placeholder="opt.glossary.zhPh" class="ios-input">
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px;">
-            <input type="text" id="glossary-add-abbr" placeholder="缩写 (选填，如 WT)" class="ios-input">
-            <input type="text" id="glossary-add-note" placeholder="学术定名备注 (选填)" class="ios-input">
+            <input type="text" id="glossary-add-abbr" placeholder="缩写 (选填，如 WT)" data-i18n-placeholder="opt.glossary.abbrPh" class="ios-input">
+            <input type="text" id="glossary-add-note" placeholder="学术定名备注 (选填)" data-i18n-placeholder="opt.glossary.notePh" class="ios-input">
             <select id="glossary-add-persona" class="ios-select">
-              <option value="all">适用角色: 全部 (通用)</option>
-              <option value="biochem">适用角色: 生化学术</option>
-              <option value="economics">适用角色: 经济金融</option>
+              <option value="all" data-i18n="opt.glossary.personaAll">适用角色: 全部 (通用)</option>
+              <option value="biochem" data-i18n="opt.glossary.personaBiochem">适用角色: 生化学术</option>
+              <option value="economics" data-i18n="opt.glossary.personaEconomics">适用角色: 经济金融</option>
             </select>
           </div>
           <div style="display: flex; justify-content: flex-end;">
-            <button type="button" id="glossary-add-btn" class="ios-button primary-btn" style="padding: 7px 18px; font-size: 13px;">+ 保存词条</button>
+            <button type="button" id="glossary-add-btn" class="ios-button primary-btn" style="padding: 7px 18px; font-size: 13px;" data-i18n="opt.glossary.saveBtn">+ 保存词条</button>
           </div>
         </div>
 
@@ -290,29 +300,29 @@
         <div class="ios-card" style="margin-top: 16px; padding: 16px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-weight: 600; font-size: 15px;">已保存术语 (<span id="glossary-count">0</span>)</span>
-              <input type="text" id="glossary-search" placeholder="搜索已存术语..." class="ios-input" style="width: 200px; padding: 6px 10px; font-size: 12px;">
+              <span style="font-weight: 600; font-size: 15px;"><span data-i18n="opt.glossary.savedTitle">已保存术语</span> (<span id="glossary-count">0</span>)</span>
+              <input type="text" id="glossary-search" placeholder="搜索已存术语..." data-i18n-placeholder="opt.glossary.searchSavedPh" class="ios-input" style="width: 200px; padding: 6px 10px; font-size: 12px;">
             </div>
             <div style="display: flex; gap: 6px;">
-              <button type="button" id="glossary-import-btn" class="ios-button secondary-btn" style="padding: 5px 12px; font-size: 12px;">导入 JSON / CSV</button>
+              <button type="button" id="glossary-import-btn" class="ios-button secondary-btn" style="padding: 5px 12px; font-size: 12px;" data-i18n="opt.glossary.importBtn">导入 JSON / CSV</button>
               <input type="file" id="glossary-file-input" accept=".json,.csv" style="display: none;">
-              <button type="button" id="glossary-export-json-btn" class="ios-button secondary-btn" style="padding: 5px 12px; font-size: 12px;">导出 JSON</button>
-              <button type="button" id="glossary-export-csv-btn" class="ios-button secondary-btn" style="padding: 5px 12px; font-size: 12px;">导出 CSV</button>
-              <button type="button" id="glossary-clear-btn" class="ios-button danger-btn" style="padding: 5px 12px; font-size: 12px;">清空词库</button>
+              <button type="button" id="glossary-export-json-btn" class="ios-button secondary-btn" style="padding: 5px 12px; font-size: 12px;" data-i18n="opt.glossary.exportJsonBtn">导出 JSON</button>
+              <button type="button" id="glossary-export-csv-btn" class="ios-button secondary-btn" style="padding: 5px 12px; font-size: 12px;" data-i18n="opt.glossary.exportCsvBtn">导出 CSV</button>
+              <button type="button" id="glossary-clear-btn" class="ios-button danger-btn" style="padding: 5px 12px; font-size: 12px;" data-i18n="opt.glossary.clearBtn">清空词库</button>
             </div>
           </div>
           <div id="glossary-list-empty" class="storage-empty-state" style="padding: 30px 0;">
-            <span>暂无自定义术语记录，可手动添加或导入词库</span>
+            <span data-i18n="opt.glossary.emptySaved">暂无自定义术语记录，可手动添加或导入词库</span>
           </div>
           <div id="glossary-table-wrapper" class="storage-table-wrapper hidden">
             <table class="storage-docs-table">
               <thead>
                 <tr>
-                  <th style="width: 25%;">英文原文</th>
-                  <th style="width: 25%;">中文定名</th>
-                  <th style="width: 12%;">缩写</th>
-                  <th style="width: 26%;">备注说明</th>
-                  <th style="width: 12%; text-align: center;">操作</th>
+                  <th style="width: 25%;" data-i18n="opt.glossary.thSource">英文原文</th>
+                  <th style="width: 25%;" data-i18n="opt.glossary.thTarget">中文定名</th>
+                  <th style="width: 12%;" data-i18n="opt.glossary.thAbbr">缩写</th>
+                  <th style="width: 26%;" data-i18n="opt.glossary.thNote">备注说明</th>
+                  <th style="width: 12%; text-align: center;" data-i18n="opt.glossary.thActions">操作</th>
                 </tr>
               </thead>
               <tbody id="glossary-tbody"></tbody>
@@ -324,28 +334,28 @@
         <div class="ios-card" style="margin-top: 16px; padding: 16px;">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
             <div>
-              <div style="font-weight: 600; font-size: 15px; color: #1c1c1e;">内置权威科研词典查询（只读）</div>
+              <div style="font-weight: 600; font-size: 15px; color: #1c1c1e;" data-i18n="opt.glossary.builtinTitle">内置权威科研词典查询（只读）</div>
               <p style="margin: 4px 0 0; font-size: 12px; color: #636366;">
-                展示当前内置学科术语映射表，当前匹配 <span id="builtin-glossary-count">0</span> 条（最多预览 60 条）
+                <span data-i18n="opt.glossary.builtinPrefix">展示当前内置学科术语映射表，当前匹配</span> <span id="builtin-glossary-count">0</span> <span data-i18n="opt.glossary.builtinSuffix">条（最多预览 60 条）</span>
               </p>
             </div>
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
               <select id="builtin-glossary-persona" class="ios-select" style="min-width: 130px;">
-                <option value="all">全部学科</option>
-                <option value="biochem">生化 / 化学</option>
-                <option value="economics">经济 / 金融</option>
+                <option value="all" data-i18n="opt.glossary.builtinAll">全部学科</option>
+                <option value="biochem" data-i18n="opt.glossary.builtinBiochem">生化 / 化学</option>
+                <option value="economics" data-i18n="opt.glossary.builtinEconomics">经济 / 金融</option>
               </select>
-              <input id="builtin-glossary-search" type="text" class="ios-input" placeholder="搜索英文术语、中文译名或缩写..." style="width: 220px;" />
+              <input id="builtin-glossary-search" type="text" class="ios-input" placeholder="搜索英文术语、中文译名或缩写..." data-i18n-placeholder="opt.glossary.builtinSearchPh" style="width: 220px;" />
             </div>
           </div>
           <div class="storage-table-wrapper" style="max-height: 320px; overflow-y: auto;">
             <table class="storage-docs-table">
               <thead>
                 <tr>
-                  <th>学科</th>
-                  <th>英文原词</th>
-                  <th>标准中文译名</th>
-                  <th>常见缩写</th>
+                  <th data-i18n="opt.glossary.thDomain">学科</th>
+                  <th data-i18n="opt.glossary.thEn">英文原词</th>
+                  <th data-i18n="opt.glossary.thZh">标准中文译名</th>
+                  <th data-i18n="opt.glossary.thCommonAbbr">常见缩写</th>
                 </tr>
               </thead>
               <tbody id="builtin-glossary-tbody"></tbody>
@@ -356,23 +366,23 @@
 
       <!-- PDF Settings Tab -->
       <section id="pdf-settings-tab" class="tab-pane">
-        <h1 class="page-title">PDF 阅读与打开偏好设置</h1>
+        <h1 class="page-title" data-i18n="opt.pdf.title">PDF 阅读与打开偏好设置</h1>
         <div class="ios-card">
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">PDF 文档打开偏好</span>
-              <span class="setting-desc">配置在 Chrome 中打开 PDF 时的默认行为。默认保持 Chrome 原生打开，需要翻译时通过右键或工具栏一键进入扩展阅读器</span>
+              <span class="setting-title" data-i18n="opt.pdf.actionTitle">PDF 文档打开偏好</span>
+              <span class="setting-desc" data-i18n="opt.pdf.actionDesc">配置在 Chrome 中打开 PDF 时的默认行为。默认保持 Chrome 原生打开，需要翻译时通过右键或工具栏一键进入扩展阅读器</span>
             </div>
             <select id="pdf-action" class="ios-select">
-              <option value="native" selected>保持 Chrome 原生打开 (推荐·按需自主开启翻译)</option>
-              <option value="ask">点击网页 PDF 链接时弹出提示询问</option>
-              <option value="extension">自动接管所有 PDF 并直接用扩展阅读器打开</option>
+              <option value="native" selected data-i18n="opt.pdf.actionNative">保持 Chrome 原生打开 (推荐·按需自主开启翻译)</option>
+              <option value="ask" data-i18n="opt.pdf.actionAsk">点击网页 PDF 链接时弹出提示询问</option>
+              <option value="extension" data-i18n="opt.pdf.actionExt">自动接管所有 PDF 并直接用扩展阅读器打开</option>
             </select>
           </div>
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">右键菜单增强</span>
-              <span class="setting-desc">右键点击网页 PDF 链接或页面空白处时，展示快捷打开与翻译入口</span>
+              <span class="setting-title" data-i18n="opt.pdf.contextMenuTitle">右键菜单增强</span>
+              <span class="setting-desc" data-i18n="opt.pdf.contextMenuDesc">右键点击网页 PDF 链接或页面空白处时，展示快捷打开与翻译入口</span>
             </div>
             <label class="ios-switch">
               <input type="checkbox" id="pdf-context-menu" checked>
@@ -381,98 +391,98 @@
           </div>
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">本地文件 (file://) 访问权限状态</span>
-              <span class="setting-desc" id="file-scheme-status-desc">正在检测本地文件权限...</span>
+              <span class="setting-title" data-i18n="opt.pdf.fileSchemeTitle">本地文件 (file://) 访问权限状态</span>
+              <span class="setting-desc" id="file-scheme-status-desc" data-i18n="opt.pdf.fileSchemeChecking">正在检测本地文件权限...</span>
             </div>
-            <button type="button" id="open-extension-manage-btn" class="ios-button secondary-btn" style="padding: 6px 14px; font-size: 12.5px;">管理扩展权限</button>
+            <button type="button" id="open-extension-manage-btn" class="ios-button secondary-btn" style="padding: 6px 14px; font-size: 12.5px;" data-i18n="opt.pdf.manageExtBtn">管理扩展权限</button>
           </div>
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">PDF 本地缓存空间管理</span>
-              <span class="setting-desc">查看已缓存文献总数与磁盘占用，支持一键清空 30 天前旧缓存</span>
+              <span class="setting-title" data-i18n="opt.pdf.cacheTitle">PDF 本地缓存空间管理</span>
+              <span class="setting-desc" data-i18n="opt.pdf.cacheDesc">查看已缓存文献总数与磁盘占用，支持一键清空 30 天前旧缓存</span>
             </div>
-            <button type="button" id="jump-to-storage-btn" class="ios-button secondary-btn" style="padding: 6px 14px; font-size: 12.5px;">管理存储空间</button>
+            <button type="button" id="jump-to-storage-btn" class="ios-button secondary-btn" style="padding: 6px 14px; font-size: 12.5px;" data-i18n="opt.pdf.manageStorageBtn">管理存储空间</button>
           </div>
           <div class="setting-item" style="border-bottom: none;">
             <div class="setting-info">
-              <span class="setting-title">独立沉浸式 PDF 阅读器</span>
-              <span class="setting-desc">随时在新标签页中启动本地 PDF 翻译页面</span>
+              <span class="setting-title" data-i18n="opt.pdf.viewerTitle">独立沉浸式 PDF 阅读器</span>
+              <span class="setting-desc" data-i18n="opt.pdf.viewerDesc">随时在新标签页中启动本地 PDF 翻译页面</span>
             </div>
-            <button type="button" id="open-standalone-viewer-btn" class="ios-button primary-btn" style="padding: 6px 14px; font-size: 12.5px;">打开阅读器</button>
+            <button type="button" id="open-standalone-viewer-btn" class="ios-button primary-btn" style="padding: 6px 14px; font-size: 12.5px;" data-i18n="opt.pdf.openViewerBtn">打开阅读器</button>
           </div>
         </div>
       </section>
 
       <!-- Storage Tab (IndexedDB 存储空间管理与长效维护) -->
       <section id="storage-tab" class="tab-pane">
-        <h1 class="page-title">存储空间管理</h1>
+        <h1 class="page-title" data-i18n="opt.storage.title">存储空间管理</h1>
         
         <!-- 存储占用指标仪表盘 (Storage Metrics Dashboard) -->
         <div class="storage-metrics-grid">
           <div class="storage-metric-card">
-            <span class="metric-label">已缓存文献</span>
+            <span class="metric-label" data-i18n="opt.storage.docCountLabel">已缓存文献</span>
             <div class="metric-value-row">
               <span id="storage-doc-count" class="metric-value">0</span>
-              <span class="metric-unit">篇</span>
+              <span class="metric-unit" data-i18n="opt.storage.docUnit">篇</span>
             </div>
-            <span class="metric-sub">本地 IndexedDB 秒级断点续读</span>
+            <span class="metric-sub" data-i18n="opt.storage.docSub">本地 IndexedDB 秒级断点续读</span>
           </div>
           <div class="storage-metric-card">
-            <span class="metric-label">缓存页面总量</span>
+            <span class="metric-label" data-i18n="opt.storage.pageCountLabel">缓存页面总量</span>
             <div class="metric-value-row">
               <span id="storage-page-count" class="metric-value">0</span>
-              <span class="metric-unit">页</span>
+              <span class="metric-unit" data-i18n="opt.storage.pageUnit">页</span>
             </div>
             <span id="storage-page-detail" class="metric-sub">0 页译文 · 0 页批注</span>
           </div>
           <div class="storage-metric-card">
-            <span class="metric-label">估计占用磁盘空间</span>
+            <span class="metric-label" data-i18n="opt.storage.diskLabel">估计占用磁盘空间</span>
             <div class="metric-value-row">
               <span id="storage-disk-usage" class="metric-value">0 B</span>
             </div>
-            <span class="metric-sub">不占用 Chrome LocalStorage 额度</span>
+            <span class="metric-sub" data-i18n="opt.storage.diskSub">不占用 Chrome LocalStorage 额度</span>
           </div>
         </div>
 
         <div class="ios-card" style="margin-top: 16px;">
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">清空 30 天前文献缓存</span>
-              <span class="setting-desc">自动扫描并清理 30 天未再阅读的旧文献批注与译文，保留近期活跃文献，释放本地磁盘</span>
+              <span class="setting-title" data-i18n="opt.storage.clean30Title">清空 30 天前文献缓存</span>
+              <span class="setting-desc" data-i18n="opt.storage.clean30Desc">自动扫描并清理 30 天未再阅读的旧文献批注与译文，保留近期活跃文献，释放本地磁盘</span>
             </div>
-            <button type="button" id="clean-30-days-btn" class="ios-button secondary-btn" style="padding: 7px 16px; font-size: 13px;">清空 30 天前缓存</button>
+            <button type="button" id="clean-30-days-btn" class="ios-button secondary-btn" style="padding: 7px 16px; font-size: 13px;" data-i18n="opt.storage.clean30Btn">清空 30 天前缓存</button>
           </div>
           <div class="setting-item">
             <div class="setting-info">
-              <span class="setting-title">清空全部本地文献缓存</span>
-              <span class="setting-desc" style="color: #ff3b30;">彻底清空所有保存在 IndexedDB 中的翻译和批注记录（不可逆，原 PDF 文件不受任何影响）</span>
+              <span class="setting-title" data-i18n="opt.storage.clearAllTitle">清空全部本地文献缓存</span>
+              <span class="setting-desc" style="color: #ff3b30;" data-i18n="opt.storage.clearAllDesc">彻底清空所有保存在 IndexedDB 中的翻译和批注记录（不可逆，原 PDF 文件不受任何影响）</span>
             </div>
-            <button type="button" id="clear-all-storage-btn" class="ios-button danger-btn" style="padding: 7px 16px; font-size: 13px;">清空所有缓存</button>
+            <button type="button" id="clear-all-storage-btn" class="ios-button danger-btn" style="padding: 7px 16px; font-size: 13px;" data-i18n="opt.storage.clearAllBtn">清空所有缓存</button>
           </div>
           <div class="setting-item" style="border-bottom: none;">
             <div class="setting-info">
-              <span class="setting-title">刷新存储统计</span>
-              <span class="setting-desc">重新扫描 IndexedDB 数据库并重新计算磁盘占用</span>
+              <span class="setting-title" data-i18n="opt.storage.refreshTitle">刷新存储统计</span>
+              <span class="setting-desc" data-i18n="opt.storage.refreshDesc">重新扫描 IndexedDB 数据库并重新计算磁盘占用</span>
             </div>
-            <button type="button" id="refresh-storage-btn" class="ios-button secondary-btn" style="padding: 7px 16px; font-size: 13px;">刷新统计</button>
+            <button type="button" id="refresh-storage-btn" class="ios-button secondary-btn" style="padding: 7px 16px; font-size: 13px;" data-i18n="opt.storage.refreshBtn">刷新统计</button>
           </div>
         </div>
 
         <!-- 缓存文献清单明细 (Cached Documents List) -->
-        <h2 class="section-subtitle" style="margin-top: 24px;">已缓存文献清单明细</h2>
+        <h2 class="section-subtitle" style="margin-top: 24px;" data-i18n="opt.storage.docsListTitle">已缓存文献清单明细</h2>
         <div class="ios-card" style="padding: 0; overflow: hidden;">
           <div id="storage-docs-empty" class="storage-empty-state">
-            <span>暂无任何本地缓存的文献记录</span>
+            <span data-i18n="opt.storage.emptyDocs">暂无任何本地缓存的文献记录</span>
           </div>
           <div id="storage-docs-table-wrapper" class="storage-table-wrapper hidden">
             <table class="storage-docs-table">
               <thead>
                 <tr>
-                  <th style="width: 38%;">文献名称</th>
-                  <th style="width: 14%;">总页数</th>
-                  <th style="width: 24%;">缓存内容</th>
-                  <th style="width: 16%;">最后更新</th>
-                  <th style="width: 8%; text-align: center;">操作</th>
+                  <th style="width: 38%;" data-i18n="opt.storage.thDocName">文献名称</th>
+                  <th style="width: 14%;" data-i18n="opt.storage.thTotalPages">总页数</th>
+                  <th style="width: 24%;" data-i18n="opt.storage.thCacheContent">缓存内容</th>
+                  <th style="width: 16%;" data-i18n="opt.storage.thUpdatedAt">最后更新</th>
+                  <th style="width: 8%; text-align: center;" data-i18n="opt.glossary.thActions">操作</th>
                 </tr>
               </thead>
               <tbody id="storage-docs-tbody"></tbody>
@@ -483,18 +493,18 @@
 
       <!-- About Tab -->
       <section id="about-tab" class="tab-pane">
-        <h1 class="page-title">关于 Translate FY</h1>
+        <h1 class="page-title" data-i18n="opt.about.title">关于 Translate FY</h1>
         <div class="ios-card about-card">
           <div class="brand-large">
             <img src="/icons/logo.png" class="logo-large" alt="logo">
             <h3>Translate FY</h3>
-            <span class="version-tag">Version 1.0.3</span>
+            <span class="version-tag">Version 1.0.4</span>
           </div>
-          <p class="about-text">
-            专注纯粹高效的极简划词翻译与 AI 智能查词工具。采用轻量 Shadow DOM 隔离与原生组件封装，保证完全零样式侵入，提供极速响应、优雅克制的划词翻译与长文档 PDF 沉浸式阅读体验。
+          <p class="about-text" data-i18n="opt.about.desc">
+            极简高效的学术与日常翻译扩展。支持网页划词流式翻译、一键整页双语对照（Alt+Shift+T）、双栏 PDF 沉浸阅读与 4,700+ 专业术语库，内置免 Key 通道并兼容 GLM、Gemini、DeepSeek、OpenRouter、OrcaRouter 及自定义 OpenAI 接口，所有密钥仅存本地。
           </p>
           <div class="developer-info">
-            <span>Multi-Engine & AI-Powered Translator</span>
+            <span data-i18n="opt.about.devInfo">Shadow DOM 零侵入 · 本地隐私优先 · Multi-Engine &amp; AI Translator</span>
           </div>
         </div>
       </section>
@@ -507,14 +517,14 @@
     <div class="modal-box" style="width: 540px; max-width: 94vw;">
       <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
         <div>
-          <h3 style="margin: 0; font-size: 17px; font-weight: 600;">添加自定义模型</h3>
-          <p style="margin: 3px 0 0; font-size: 12px; color: #8e8e93;">接入任意 OpenAI 兼容网关或聚合路由，支持自动补全对话路径</p>
+          <h3 style="margin: 0; font-size: 17px; font-weight: 600;" data-i18n="opt.modal.title">添加自定义模型</h3>
+          <p style="margin: 3px 0 0; font-size: 12px; color: #8e8e93;" data-i18n="opt.modal.subtitle">接入任意 OpenAI 兼容网关或聚合路由，支持自动补全对话路径</p>
         </div>
-        <button id="close-custom-modal-btn" class="modal-close-btn" title="关闭">✕</button>
+        <button id="close-custom-modal-btn" class="modal-close-btn" title="关闭" data-i18n-title="content.closeTitle">✕</button>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 6px;">
-        <span style="font-size: 13px; font-weight: 500; color: #3a3a3c;">服务商预设</span>
+        <span style="font-size: 13px; font-weight: 500; color: #3a3a3c;" data-i18n="opt.modal.providerLabel">服务商预设</span>
         <select id="modal-provider" class="ios-select" style="width: 100%; padding: 10px; background-position: right 14px center;">
           <option value="deepseek">DeepSeek (官方推荐 - deepseek-chat / reasoner)</option>
           <option value="gemini">Google Gemini (官方免费额度 - gemini-2.5-flash)</option>
@@ -530,7 +540,7 @@
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 6px;">
-        <span style="font-size: 13px; font-weight: 500; color: #3a3a3c;">接口地址 (Chat Endpoint)</span>
+        <span style="font-size: 13px; font-weight: 500; color: #3a3a3c;" data-i18n="opt.modal.endpointLabel">接口地址 (Chat Endpoint)</span>
         <input type="text" id="modal-endpoint" placeholder="https://api.deepseek.com/chat/completions" class="ios-input">
         <div id="modal-endpoint-hint" class="modal-field-hint hidden"></div>
       </div>
@@ -538,7 +548,7 @@
       <div style="display: flex; flex-direction: column; gap: 6px;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <span style="font-size: 13px; font-weight: 500; color: #3a3a3c;">API Key</span>
-          <button type="button" id="modal-fetch-models-btn" class="fetch-models-btn" style="padding: 4px 12px; font-size: 12px;">获取受支持模型</button>
+          <button type="button" id="modal-fetch-models-btn" class="fetch-models-btn" style="padding: 4px 12px; font-size: 12px;" data-i18n="opt.modal.fetchBtn">获取受支持模型</button>
         </div>
         <div style="position: relative; width: 100%;">
           <input type="password" id="modal-api-key" placeholder="输入 API Key" class="ios-input" style="padding-right: 40px; width: 100%; box-sizing: border-box;">
@@ -552,8 +562,8 @@
       <!-- 模型选择与添加区域 (支持搜索过滤后一键勾选添加，默认0勾选) -->
       <div style="display: flex; flex-direction: column; gap: 8px;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 13px; font-weight: 500; color: #3a3a3c;">选择模型 (Model ID)</span>
-          <span id="modal-selected-count-badge" style="font-size: 11.5px; color: #007AFF; font-weight: 600;">已选 0 个</span>
+          <span style="font-size: 13px; font-weight: 500; color: #3a3a3c;" data-i18n="opt.modal.selectModelLabel">选择模型 (Model ID)</span>
+          <span id="modal-selected-count-badge" style="font-size: 11.5px; color: #007AFF; font-weight: 600;" data-i18n="opt.modal.selectedZero">已选 0 个</span>
         </div>
 
         <!-- 已选模型标签展示区 (默认无模型时不占位) -->
@@ -563,27 +573,27 @@
         <div style="display: flex; gap: 6px;">
           <div class="modal-search-input-wrap">
             <svg class="modal-search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-            <input type="text" id="modal-model-name" placeholder="搜索可用模型，或输入自定义 ID..." class="ios-input modal-search-input" autocomplete="off">
+            <input type="text" id="modal-model-name" placeholder="搜索可用模型，或输入自定义 ID..." data-i18n-placeholder="opt.modal.modelSearchPh" class="ios-input modal-search-input" autocomplete="off">
             <button type="button" id="modal-search-clear-btn" class="modal-search-clear hidden" title="清空搜索">✕</button>
           </div>
-          <button type="button" id="modal-manual-add-model-btn" class="ios-button secondary-btn" style="padding: 0 14px; font-size: 12.5px; white-space: nowrap;">+ 添加</button>
+          <button type="button" id="modal-manual-add-model-btn" class="ios-button secondary-btn" style="padding: 0 14px; font-size: 12.5px; white-space: nowrap;" data-i18n="opt.modal.manualAddBtn">+ 添加</button>
         </div>
 
         <!-- 模型选择面板 (默认收起，获取模型后展开，默认一个都不选) -->
         <div id="modal-model-picker" class="modal-model-picker hidden">
           <div class="modal-picker-tabs">
-            <button type="button" class="picker-filter-tab active" data-filter="all">全部 <span id="picker-count-all" class="picker-tab-count">0</span></button>
-            <button type="button" class="picker-filter-tab hidden" data-filter="free" id="picker-tab-free">仅看免费 <span id="picker-count-free" class="picker-tab-count">0</span></button>
-            <button type="button" class="picker-filter-tab" data-filter="selected">已选 <span id="picker-count-selected" class="picker-tab-count">0</span></button>
+            <button type="button" class="picker-filter-tab active" data-filter="all"><span data-i18n="opt.modal.tabAll">全部</span> <span id="picker-count-all" class="picker-tab-count">0</span></button>
+            <button type="button" class="picker-filter-tab hidden" data-filter="free" id="picker-tab-free"><span data-i18n="opt.modal.tabFree">仅看免费</span> <span id="picker-count-free" class="picker-tab-count">0</span></button>
+            <button type="button" class="picker-filter-tab" data-filter="selected"><span data-i18n="opt.modal.tabSelected">已选</span> <span id="picker-count-selected" class="picker-tab-count">0</span></button>
           </div>
           <div class="modal-picker-header">
-            <span id="modal-picker-summary">可用模型列表 (点击整行即可勾选)</span>
+            <span id="modal-picker-summary" data-i18n="opt.modal.pickerSummary">可用模型列表 (点击整行即可勾选)</span>
             <div style="display: flex; align-items: center; gap: 8px;">
               <button type="button" id="modal-toggle-select-all-btn" class="picker-select-all-btn" title="全选 / 取消全选">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-                <span id="modal-toggle-select-all-text">全选</span>
+                <span id="modal-toggle-select-all-text" data-i18n="opt.engines.selectAll">全选</span>
               </button>
-              <button type="button" id="modal-clear-selected-btn" style="font-size: 11px; cursor: pointer; border: none; background: none; color: #8e8e93;">清空已选</button>
+              <button type="button" id="modal-clear-selected-btn" style="font-size: 11px; cursor: pointer; border: none; background: none; color: #8e8e93;" data-i18n="opt.modal.clearSelected">清空已选</button>
             </div>
           </div>
           <div id="modal-picker-list" class="modal-picker-list"></div>
@@ -591,22 +601,22 @@
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 6px;">
-        <span style="font-size: 13px; font-weight: 500; color: #3a3a3c;">显示名称 (别名)</span>
-        <input type="text" id="modal-custom-alias" placeholder="例如: DeepSeek - V3 (选填，多选时自动按前缀生成)" class="ios-input">
+        <span style="font-size: 13px; font-weight: 500; color: #3a3a3c;" data-i18n="opt.modal.aliasLabel">显示名称 (别名)</span>
+        <input type="text" id="modal-custom-alias" placeholder="例如: DeepSeek - V3 (选填，多选时自动按前缀生成)" data-i18n-placeholder="opt.modal.aliasPh" class="ios-input">
       </div>
 
       <div style="display: flex; gap: 10px; margin-top: 6px;">
         <button type="button" id="modal-test-btn" class="modal-btn secondary" style="flex: 1; padding: 11px; border-radius: 12px; font-weight: 600; cursor: pointer; border: 1px solid #d1d5db; background: #f8fafc; color: #374151; display: flex; align-items: center; justify-content: center; gap: 6px;">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
-          <span>测试连接</span>
+          <span data-i18n="opt.modal.testBtn">测试连接</span>
         </button>
-        <button id="modal-save-btn" class="modal-btn primary" style="flex: 2; padding: 11px; border-radius: 12px; font-weight: 600; cursor: pointer; border: none; color: white; background: linear-gradient(135deg, #0A84FF, #5E5CE6);">保存并添加模型</button>
+        <button id="modal-save-btn" class="modal-btn primary" style="flex: 2; padding: 11px; border-radius: 12px; font-weight: 600; cursor: pointer; border: none; color: white; background: linear-gradient(135deg, #0A84FF, #5E5CE6);" data-i18n="opt.modal.saveBtn">保存并添加模型</button>
       </div>
       <div id="modal-test-status" class="modal-status-banner hidden"></div>
     </div>
   </div>
 
-  <div id="save-toast" class="save-toast hidden">✓ 设置已自动保存</div>
+  <div id="save-toast" class="save-toast hidden" data-i18n="opt.saveToast">✓ 设置已自动保存</div>
   <script type="module" src="/src/options.js"></script>
 </body>
 </html>
