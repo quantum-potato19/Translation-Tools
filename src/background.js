@@ -17,7 +17,9 @@ import {
   TOKEN_LIMIT_DEFAULTS,
   estimateTokenCount,
   GLM_FREE_MODELS,
-  isGlmFreeModel
+  isGlmFreeModel,
+  normalizeChatEndpoint,
+  deriveModelsUrl
 } from './shared/constants.js';
 
 const translationCache = createTranslationCache({ maxEntries: 400, ttlMs: 30 * 60 * 1000 });
@@ -489,7 +491,8 @@ async function fetchWithRetry(url, options = {}, timeoutMs = 40000, maxRetries =
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       const res = await fetchWithTimeout(url, options, timeoutMs);
-      if (res.ok || !isRetryableHttpStatus(res.status) || attempt === maxRetries) {
+      const shouldRetryHeader = (res.headers && res.headers.get ? (res.headers.get('x-should-retry') || '') : '').trim().toLowerCase();
+      if (res.ok || shouldRetryHeader === 'false' || !isRetryableHttpStatus(res.status) || attempt === maxRetries) {
         return res;
       }
       const retryAfterRaw = res.headers && res.headers.get ? res.headers.get('retry-after') : '';
@@ -1129,8 +1132,9 @@ async function translateGemini(text, targetLang, apiKey, modelName, context = nu
 
 // OpenAI 兼容 API 翻译 (适用于 智谱 GLM, DeepSeek, OpenRouter, OpenCode, 硅基流动, Groq, 本地 Ollama, 自定义模型等)
 async function translateOpenAICompatible(text, targetLang, apiKey, endpoint, modelName, context = null, persona = DEFAULT_PERSONA, customPersonaPrompts = {}, enableBilingual = true, sourceLang = 'auto', allowKeyless = false) {
-  if (!endpoint) throw new Error('接口地址未配置');
-  if ((!apiKey || !apiKey.trim()) && !allowKeyless && !isLocalEndpoint(endpoint)) {
+  const safeEndpoint = normalizeChatEndpoint(endpoint);
+  if (!safeEndpoint) throw new Error('接口地址未配置');
+  if ((!apiKey || !apiKey.trim()) && !allowKeyless && !isLocalEndpoint(safeEndpoint)) {
     throw new Error('该服务未配置 API Key，请在设置中配置');
   }
 
@@ -1163,7 +1167,7 @@ async function translateOpenAICompatible(text, targetLang, apiKey, endpoint, mod
     headers['Authorization'] = `Bearer ${apiKey.trim()}`;
   }
 
-  const res = await fetchWithTimeout(endpoint, {
+  const res = await fetchWithTimeout(safeEndpoint, {
     method: 'POST',
     headers: headers,
     body: JSON.stringify({
@@ -1192,7 +1196,7 @@ async function translateOpenAICompatible(text, targetLang, apiKey, endpoint, mod
     }
     if (resultText) {
       const actualTokens = data.usage?.total_tokens || (estPromptTokens + estimateTokenCount(resultText));
-      const engKey = endpoint.includes('bigmodel.cn') ? 'glm' : (endpoint.includes('deepseek.com') ? 'deepseek' : 'ai_custom');
+      const engKey = safeEndpoint.includes('bigmodel.cn') ? 'glm' : (safeEndpoint.includes('deepseek.com') ? 'deepseek' : 'ai_custom');
       recordTokenUsage({ engine: engKey, tokens: actualTokens }).catch(() => {});
       return healAcademicSymbols(unmaskNumericEntities(resultText, tokenMap), activePersona);
     }
@@ -1202,6 +1206,7 @@ async function translateOpenAICompatible(text, targetLang, apiKey, endpoint, mod
 
 // 3.5 结构化批量翻译逻辑 (Batch Context Prompting + 滑动窗口跨页断句补齐 + 纯前端权威语料库注入)
 async function translateBatchOpenAICompatible(items, targetLang, apiKey, endpoint, modelName, context = null, persona = 'biochem', customPersonaPrompts = {}, allowKeyless = false) {
+  endpoint = normalizeChatEndpoint(endpoint);
   if (!endpoint) throw new Error('接口地址未配置');
   if ((!apiKey || !apiKey.trim()) && !allowKeyless && !isLocalEndpoint(endpoint)) {
     throw new Error('该服务未配置 API Key，请在设置中配置');
@@ -1599,22 +1604,21 @@ async function translateBatchGeneric(items, engine, targetLang, settings) {
   return results;
 }
 
-// 辅助：从 Chat Endpoint 推导 Models Endpoint
-function deriveModelsUrl(endpoint, fallbackUrl) {
-  let url = (endpoint && endpoint.trim()) ? endpoint.trim() : fallbackUrl;
-  if (!url) return '';
-  const [base, query] = url.split('?');
-  let cleanBase = base.replace(/\/+$/, '');
-  if (cleanBase.endsWith('/chat/completions')) {
-    cleanBase = cleanBase.replace(/\/chat\/completions$/, '/models');
-  } else if (cleanBase.endsWith('/completions')) {
-    cleanBase = cleanBase.replace(/\/completions$/, '/models');
-  } else if (cleanBase.endsWith('/messages')) {
-    cleanBase = cleanBase.replace(/\/messages$/, '/models');
-  } else if (!cleanBase.includes('/models')) {
-    cleanBase = cleanBase + '/models';
+// 辅助：规范化模型列表元数据（提取免费标识与上下文长度）
+function mapFetchedModelItem(m) {
+  if (typeof m === 'string') {
+    const id = m.trim();
+    const isFree = /(?:^|[:/\-_])free$/i.test(id);
+    return { id, name: id, isFree, contextLength: 0 };
   }
-  return query ? `${cleanBase}?${query}` : cleanBase;
+  const id = String(m?.id || m?.name || '').trim();
+  const name = String(m?.name || id).trim();
+  const p = m?.pricing;
+  const zeroTok = Boolean(p && p.prompt !== undefined && p.completion !== undefined && Number(p.prompt) === 0 && Number(p.completion) === 0);
+  const zeroReq = Boolean(p && p.request !== undefined && Number(p.request) === 0 && (p.prompt === undefined || Number(p.prompt) === 0));
+  const isFree = zeroTok || zeroReq || /(?:^|[:/\-_])free$/i.test(id) || name.toLowerCase().includes('(free)');
+  const contextLength = Number(m?.context_length || m?.context_window || 0) || 0;
+  return { id, name, isFree, contextLength };
 }
 
 // 4. 服务商可用模型获取逻辑
@@ -1721,10 +1725,21 @@ async function fetchProviderModels(provider, apiKey, customEndpoint) {
     }
     const data = await res.json();
     if (!data.data || !Array.isArray(data.data)) throw new Error('OpenRouter 未返回模型列表');
-    return data.data.map(m => ({
-      id: m.id,
-      name: m.name || m.id
-    }));
+    return data.data.map(mapFetchedModelItem).filter(item => item.id);
+  }
+
+  // 4.5) OrcaRouter
+  if (provider === 'orcarouter') {
+    const url = deriveModelsUrl(customEndpoint, 'https://api.orcarouter.ai/v1/models');
+    const res = await fetchWithTimeout(url, { headers: defaultHeaders }, 15000);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(redactSensitiveText(err.error?.message || `OrcaRouter 请求失败: HTTP ${res.status}`, [apiKey]));
+    }
+    const data = await res.json();
+    const list = data.data || data.models || (Array.isArray(data) ? data : []);
+    if (!Array.isArray(list) || list.length === 0) throw new Error('OrcaRouter 未返回模型列表');
+    return list.map(mapFetchedModelItem).filter(item => item.id);
   }
 
   // 5) OpenCode
@@ -1738,7 +1753,7 @@ async function fetchProviderModels(provider, apiKey, customEndpoint) {
     const data = await res.json();
     const list = data.data || data.models || [];
     if (!Array.isArray(list)) throw new Error('OpenCode 未返回模型列表');
-    return list.map(m => typeof m === 'string' ? { id: m, name: m } : { id: m.id, name: m.name || m.id });
+    return list.map(mapFetchedModelItem).filter(item => item.id);
   }
 
   // 6) OpenAI
@@ -1755,7 +1770,7 @@ async function fetchProviderModels(provider, apiKey, customEndpoint) {
       const lower = m.id.toLowerCase();
       return !lower.includes('embedding') && !lower.includes('whisper') && !lower.includes('tts') && !lower.includes('dall-e');
     });
-    return filtered.map(m => ({ id: m.id, name: m.name || m.id }));
+    return filtered.map(mapFetchedModelItem).filter(item => item.id);
   }
 
   // 7) 硅基流动 SiliconFlow
@@ -1769,7 +1784,7 @@ async function fetchProviderModels(provider, apiKey, customEndpoint) {
     const data = await res.json();
     const list = data.data || data.models || [];
     if (!Array.isArray(list)) throw new Error('SiliconFlow 未返回模型列表');
-    return list.map(m => typeof m === 'string' ? { id: m, name: m } : { id: m.id, name: m.name || m.id });
+    return list.map(mapFetchedModelItem).filter(item => item.id);
   }
 
   // 8) Groq
@@ -1783,7 +1798,7 @@ async function fetchProviderModels(provider, apiKey, customEndpoint) {
     const data = await res.json();
     const list = data.data || data.models || [];
     if (!Array.isArray(list)) throw new Error('Groq 未返回模型列表');
-    return list.map(m => typeof m === 'string' ? { id: m, name: m } : { id: m.id, name: m.name || m.id });
+    return list.map(mapFetchedModelItem).filter(item => item.id);
   }
 
   // 9) 通用自定义 OpenAI 兼容接口
@@ -1798,7 +1813,7 @@ async function fetchProviderModels(provider, apiKey, customEndpoint) {
     const data = await res.json();
     const list = data.data || data.models || (Array.isArray(data) ? data : []);
     if (!Array.isArray(list) || list.length === 0) throw new Error('未在端点检测到有效模型列表');
-    return list.map(m => typeof m === 'string' ? { id: m, name: m } : { id: m.id, name: m.name || m.id });
+    return list.map(mapFetchedModelItem).filter(item => item.id);
   }
 
   // 10) 本地 Ollama (免 Key 探测)
@@ -1817,7 +1832,7 @@ async function fetchProviderModels(provider, apiKey, customEndpoint) {
     if (!Array.isArray(list) || list.length === 0) throw new Error('Ollama 未返回已安装模型，请先通过 ollama run/pull 拉取模型');
     return list.map(m => {
       const name = m.name || m.model || '';
-      return { id: name, name };
+      return { id: name, name, isFree: true, contextLength: 0 };
     });
   }
 
@@ -1835,6 +1850,7 @@ async function testModelConnection({ provider, endpoint, apiKey, modelName }) {
     if (provider === 'deepseek') targetEndpoint = 'https://api.deepseek.com/chat/completions';
     else if (provider === 'gemini') targetEndpoint = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
     else if (provider === 'openrouter') targetEndpoint = 'https://openrouter.ai/api/v1/chat/completions';
+    else if (provider === 'orcarouter') targetEndpoint = 'https://api.orcarouter.ai/v1/chat/completions';
     else if (provider === 'openai') targetEndpoint = 'https://api.openai.com/v1/chat/completions';
     else if (provider === 'siliconflow') targetEndpoint = 'https://api.siliconflow.cn/v1/chat/completions';
     else if (provider === 'groq') targetEndpoint = 'https://api.groq.com/openai/v1/chat/completions';
@@ -1843,9 +1859,7 @@ async function testModelConnection({ provider, endpoint, apiKey, modelName }) {
     else throw new Error('请填写接口地址 (Chat Endpoint)');
   }
 
-  if (!targetEndpoint.startsWith('http://') && !targetEndpoint.startsWith('https://')) {
-    targetEndpoint = 'https://' + targetEndpoint;
-  }
+  targetEndpoint = normalizeChatEndpoint(targetEndpoint);
 
   // 智能推测探活模型 ID
   let targetModel = (modelName && modelName.trim()) ? modelName.trim() : '';
@@ -1853,6 +1867,7 @@ async function testModelConnection({ provider, endpoint, apiKey, modelName }) {
     if (provider === 'deepseek') targetModel = 'deepseek-chat';
     else if (provider === 'gemini') targetModel = 'gemini-2.5-flash';
     else if (provider === 'openrouter') targetModel = 'google/gemini-2.0-flash-001';
+    else if (provider === 'orcarouter') targetModel = 'orcarouter/free';
     else if (provider === 'openai') targetModel = 'gpt-4o-mini';
     else if (provider === 'siliconflow') targetModel = 'deepseek-ai/DeepSeek-V3';
     else if (provider === 'groq') targetModel = 'llama-3.3-70b-versatile';
@@ -1887,7 +1902,7 @@ async function testModelConnection({ provider, endpoint, apiKey, modelName }) {
       body: JSON.stringify(probePayload)
     }, 15000);
   } catch (netErr) {
-    throw new Error(`连接失败 (${redactSensitiveText(netErr.message, [apiKey])})，请检查网络或代理设置`);
+    throw new Error(`连接失败 (${redactSensitiveText(netErr.message, [apiKey])})，请检查网络、代理设置或接口地址`);
   }
 
   const durationMs = Math.round(performance.now() - startTime);
@@ -1895,12 +1910,18 @@ async function testModelConnection({ provider, endpoint, apiKey, modelName }) {
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}));
     const rawMsg = redactSensitiveText(errBody.error?.message || errBody.message || '', [apiKey]);
+    const errReason = errBody?.error?.metadata?.reason || errBody?.error?.code || '';
     if (res.status === 401) {
       throw new Error(`认证失败 (401 Unauthorized): API Key 无效或未与当前接口地址匹配。${rawMsg ? `[${rawMsg}]` : ''}`);
+    } else if (res.status === 402) {
+      throw new Error(`余额或免费额度不足 (402 Payment Required): ${rawMsg || '请充值或检查账户可用额度'}`);
     } else if (res.status === 404) {
       throw new Error(`接口地址未找到 (404 Not Found): 请确认 Chat Endpoint 是否正确填写（通常需以 /chat/completions 结尾）`);
     } else if (res.status === 429) {
-      throw new Error(`请求受限 (429 Too Many Requests): 账户额度不足 (Insufficient Quota) 或调用频次超限。${rawMsg ? `[${rawMsg}]` : ''}`);
+      if (errReason === 'err_free_access_denied' || /not available to this account yet|link a github/i.test(rawMsg)) {
+        throw new Error(`平台拒绝免费模型访问 (429): 当前 API Key 所属工作区尚未通过该平台免费模型准入校验（请确认是在生成此 Key 的原工作区绑定老 GitHub 账号，或重新生成 Key / 充值额度）。${rawMsg ? `[${rawMsg}]` : ''}`);
+      }
+      throw new Error(`访问受限或额度受限 (429): ${rawMsg || '账户额度不足、未满足免费模型门槛或调用频次超限'}`);
     } else if (res.status === 400) {
       throw new Error(`参数异常 (400 Bad Request): ${rawMsg || '所选模型名称不存在或该接口不支持该参数'}`);
     } else {
@@ -2252,6 +2273,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
 // 3.8 通用流式请求封装 (支持划词悬浮窗打字机与论文总结)
 async function streamOpenAIEndpoint({ apiKey, endpoint, modelName, messages, temperature = 0.2, signal, onChunk, engine = 'ai' }) {
+  const safeEndpoint = normalizeChatEndpoint(endpoint);
+  if (!safeEndpoint) throw new Error('接口地址未配置');
   const estPromptTokens = Array.isArray(messages) ? messages.reduce((sum, m) => sum + estimateTokenCount(m.content), 0) : 0;
   await checkTokenLimits(estPromptTokens);
 
@@ -2264,7 +2287,7 @@ async function streamOpenAIEndpoint({ apiKey, endpoint, modelName, messages, tem
     headers['Authorization'] = `Bearer ${apiKey.trim()}`;
   }
 
-  const res = await fetch(endpoint, {
+  const res = await fetch(safeEndpoint, {
     method: 'POST',
     headers: headers,
     body: JSON.stringify({

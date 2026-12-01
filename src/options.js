@@ -6,6 +6,7 @@ import {
   AI_MODELS,
   GLM_FREE_MODELS,
   isGlmFreeModel,
+  normalizeChatEndpoint,
   escapeHtml
 } from './shared/constants.js';
 
@@ -111,8 +112,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let customModels = [];
   let userGlossary = [];
-  let modalFetchedModels = []; // 暂存从第三方服务商拉取的模型列表 [{ id, name }]
-  let selectedModelMap = new Map(); // 用户主动选择的模型集合 Map(id => { id, name })
+  let modalFetchedModels = []; // 暂存从第三方服务商拉取的模型列表 [{ id, name, isFree, contextLength }]
+  let selectedModelMap = new Map(); // 用户主动选择的模型集合 Map(id => { id, name, isFree, contextLength })
+  let modalPickerFilter = 'all';
   let saveToastTimer = null;
 
   // 常用服务商模板预设
@@ -134,6 +136,12 @@ document.addEventListener('DOMContentLoaded', () => {
       aliasPrefix: 'OpenRouter',
       defaultModel: 'google/gemini-2.0-flash-001',
       placeholder: 'sk-or-v1-... (OpenRouter API Key)'
+    },
+    orcarouter: {
+      endpoint: 'https://api.orcarouter.ai/v1/chat/completions',
+      aliasPrefix: 'OrcaRouter',
+      defaultModel: 'z-ai/glm-5.3-flash-free',
+      placeholder: 'sk-orca-... (OrcaRouter API Key)'
     },
     openai: {
       endpoint: 'https://api.openai.com/v1/chat/completions',
@@ -708,6 +716,55 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- 自定义模型弹窗逻辑 ---
+  const modalEndpointHint = document.getElementById('modal-endpoint-hint');
+  const modalSearchClearBtn = document.getElementById('modal-search-clear-btn');
+  const pickerTabFree = document.getElementById('picker-tab-free');
+  const pickerCountAll = document.getElementById('picker-count-all');
+  const pickerCountFree = document.getElementById('picker-count-free');
+  const pickerCountSelected = document.getElementById('picker-count-selected');
+  const pickerFilterTabs = document.querySelectorAll('.picker-filter-tab');
+
+  function showModalStatusBanner(type, text) {
+    if (!modalTestStatus) return;
+    modalTestStatus.textContent = text;
+    modalTestStatus.className = `modal-status-banner ${type}`;
+  }
+
+  function hideModalStatusBanner() {
+    if (!modalTestStatus) return;
+    modalTestStatus.textContent = '';
+    modalTestStatus.className = 'modal-status-banner hidden';
+  }
+
+  function updateEndpointHint() {
+    if (!modalEndpointHint || !modalEndpoint) return;
+    const raw = modalEndpoint.value.trim();
+    if (!raw) {
+      modalEndpointHint.textContent = '';
+      modalEndpointHint.className = 'modal-field-hint hidden';
+      return;
+    }
+    try {
+      const normalized = normalizeChatEndpoint(raw);
+      if (normalized && normalized !== raw) {
+        modalEndpointHint.textContent = `实际对话接口将自动补全为: ${normalized}`;
+        modalEndpointHint.className = 'modal-field-hint info';
+      } else {
+        modalEndpointHint.textContent = '';
+        modalEndpointHint.className = 'modal-field-hint hidden';
+      }
+    } catch (err) {
+      modalEndpointHint.textContent = err.message;
+      modalEndpointHint.className = 'modal-field-hint error';
+    }
+  }
+
+  function syncPickerFilterTabs() {
+    pickerFilterTabs.forEach((tab) => {
+      tab.classList.toggle('active', tab.dataset.filter === modalPickerFilter);
+    });
+  }
+
   function openCustomModal() {
     customModelModal.classList.remove('hidden');
     // 默认选用 DeepSeek 官方推荐模板
@@ -730,21 +787,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     modalFetchStatus.textContent = '';
     modalFetchStatus.className = 'model-status-text';
-    if (modalTestStatus) {
-      modalTestStatus.textContent = '';
-      modalTestStatus.className = 'model-status-text';
-    }
+    hideModalStatusBanner();
+    modalPickerFilter = 'all';
+    syncPickerFilterTabs();
+    if (modalSearchClearBtn) modalSearchClearBtn.classList.add('hidden');
     if (modalModelPicker) modalModelPicker.classList.add('hidden');
     if (modalPickerList) modalPickerList.innerHTML = '';
     modalFetchedModels = [];
     selectedModelMap.clear();
     updateSelectedUI();
+    updateEndpointHint();
   }
 
   if (modalProvider) {
     modalProvider.addEventListener('change', () => {
       applyProviderTemplate(modalProvider.value);
     });
+  }
+
+  if (modalEndpoint) {
+    modalEndpoint.addEventListener('input', updateEndpointHint);
   }
 
   // 智能识别粘贴的 API Key 前缀并自动同步服务商预设
@@ -756,6 +818,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (modalProvider && modalProvider.value !== 'openrouter') {
           modalProvider.value = 'openrouter';
           applyProviderTemplate('openrouter');
+        }
+      } else if (val.startsWith('sk-orca-')) {
+        if (modalProvider && modalProvider.value !== 'orcarouter') {
+          modalProvider.value = 'orcarouter';
+          applyProviderTemplate('orcarouter');
         }
       } else if (val.startsWith('gsk_')) {
         if (modalProvider && modalProvider.value !== 'groq') {
@@ -781,10 +848,14 @@ document.addEventListener('DOMContentLoaded', () => {
     modalCustomAlias.value = '';
     modalFetchStatus.textContent = '';
     modalFetchStatus.className = 'model-status-text';
-    if (modalTestStatus) {
-      modalTestStatus.textContent = '';
-      modalTestStatus.className = 'model-status-text';
+    hideModalStatusBanner();
+    if (modalEndpointHint) {
+      modalEndpointHint.textContent = '';
+      modalEndpointHint.className = 'modal-field-hint hidden';
     }
+    if (modalSearchClearBtn) modalSearchClearBtn.classList.add('hidden');
+    modalPickerFilter = 'all';
+    syncPickerFilterTabs();
     if (modalModelPicker) modalModelPicker.classList.add('hidden');
     if (modalPickerList) modalPickerList.innerHTML = '';
     modalFetchedModels = [];
@@ -798,6 +869,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modalSelectedCountBadge) {
       modalSelectedCountBadge.textContent = `已选 ${count} 个`;
       modalSelectedCountBadge.style.color = count > 0 ? '#10b981' : '#007AFF';
+    }
+    if (pickerCountSelected) {
+      pickerCountSelected.textContent = String(count);
     }
 
     if (modalSaveBtn) {
@@ -838,9 +912,39 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 渲染模型列表面板及过滤结果 (支持海量模型极速过滤，避免超大DOM卡顿)
+  function formatContextLabel(ctxLen) {
+    const n = Number(ctxLen) || 0;
+    if (n < 1000) return '';
+    if (n >= 1000000) return `${(n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1)}M`;
+    return `${Math.round(n / 1000)}K`;
+  }
+
+  function getFilteredModalModels(query) {
+    const q = (query || '').toLowerCase().trim();
+    let pool = modalFetchedModels;
+    if (modalPickerFilter === 'free') {
+      pool = modalFetchedModels.filter(m => m.isFree);
+    } else if (modalPickerFilter === 'selected') {
+      const fetchedIds = new Set(modalFetchedModels.map(m => m.id));
+      const extras = [];
+      selectedModelMap.forEach((v, id) => {
+        if (!fetchedIds.has(id)) extras.push(v);
+      });
+      pool = [...extras, ...modalFetchedModels.filter(m => selectedModelMap.has(m.id))];
+    }
+    return q
+      ? pool.filter(m => (m.id && m.id.toLowerCase().includes(q)) || (m.name && m.name.toLowerCase().includes(q)))
+      : pool;
+  }
+
+  // 渲染模型列表面板及过滤结果 (支持分类筛选、海量模型极速过滤与滚动位置保持)
   function renderModelPicker(query) {
     if (!modalModelPicker || !modalPickerList) return;
+
+    const q = (query || '').trim();
+    if (modalSearchClearBtn) {
+      modalSearchClearBtn.classList.toggle('hidden', q.length === 0);
+    }
 
     if (!modalFetchedModels || modalFetchedModels.length === 0) {
       modalModelPicker.classList.add('hidden');
@@ -849,25 +953,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
     modalModelPicker.classList.remove('hidden');
 
-    const q = (query || '').toLowerCase().trim();
-    const filtered = q
-      ? modalFetchedModels.filter(m => (m.id && m.id.toLowerCase().includes(q)) || (m.name && m.name.toLowerCase().includes(q)))
-      : modalFetchedModels;
-
-    if (modalPickerSummary) {
-      if (q) {
-        modalPickerSummary.textContent = `搜索匹配: ${filtered.length} / 共 ${modalFetchedModels.length} 个模型`;
-      } else {
-        modalPickerSummary.textContent = `可用模型列表 (共 ${modalFetchedModels.length} 个，默认未选)`;
+    const freeCount = modalFetchedModels.filter(m => m.isFree).length;
+    if (pickerCountAll) pickerCountAll.textContent = String(modalFetchedModels.length);
+    if (pickerCountFree) pickerCountFree.textContent = String(freeCount);
+    if (pickerCountSelected) pickerCountSelected.textContent = String(selectedModelMap.size);
+    if (pickerTabFree) {
+      pickerTabFree.classList.toggle('hidden', freeCount === 0);
+      if (freeCount === 0 && modalPickerFilter === 'free') {
+        modalPickerFilter = 'all';
+        syncPickerFilterTabs();
       }
     }
 
+    const filtered = getFilteredModalModels(q);
+
+    if (modalPickerSummary) {
+      if (q) {
+        modalPickerSummary.textContent = `匹配 ${filtered.length} / ${modalFetchedModels.length} 个模型`;
+      } else if (modalPickerFilter === 'free') {
+        modalPickerSummary.textContent = `共 ${filtered.length} 个免费模型 (点击整行勾选)`;
+      } else if (modalPickerFilter === 'selected') {
+        modalPickerSummary.textContent = `当前已选 ${filtered.length} 个模型`;
+      } else {
+        modalPickerSummary.textContent = `共 ${modalFetchedModels.length} 个可用模型 (点击整行勾选)`;
+      }
+    }
+
+    const prevScrollTop = modalPickerList.scrollTop;
     modalPickerList.innerHTML = '';
 
     if (filtered.length === 0) {
       const emptyTip = document.createElement('div');
       emptyTip.className = 'picker-empty-tip';
-      emptyTip.textContent = `未搜索到匹配模型。点击右上角“+ 添加”可直接添加 “${query}” 为自定义 ID`;
+      emptyTip.textContent = q
+        ? `未搜索到匹配模型。点击右上角“+ 添加”可直接添加 “${q}” 为自定义 ID`
+        : (modalPickerFilter === 'selected' ? '暂未选择模型，可切回“全部”或“仅看免费”挑选' : '当前分类暂无可用模型');
       modalPickerList.appendChild(emptyTip);
       if (modalToggleSelectAllBtn && modalToggleSelectAllText) {
         modalToggleSelectAllText.textContent = '全选';
@@ -881,7 +1001,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const isAllSelected = filtered.length > 0 && filtered.every(m => selectedModelMap.has(m.id));
       modalToggleSelectAllText.textContent = isAllSelected ? '取消全选' : '全选';
       modalToggleSelectAllBtn.classList.toggle('is-all-selected', isAllSelected);
-      modalToggleSelectAllBtn.title = isAllSelected ? '点击取消全选' : '点击全选模型';
+      modalToggleSelectAllBtn.title = isAllSelected ? '点击取消全选' : '点击全选当前列表模型';
     }
 
     // 默认未输入搜索词时展示前 80 项，有搜索词展示前 50 项
@@ -891,30 +1011,48 @@ document.addEventListener('DOMContentLoaded', () => {
     toRender.forEach(item => {
       const isSelected = selectedModelMap.has(item.id);
       const row = document.createElement('div');
-      row.className = 'picker-item';
-      const safeItemId = escapeHtml(item.id);
-      const safeItemName = escapeHtml(item.name);
+      row.className = `picker-item${isSelected ? ' is-selected' : ''}`;
+
+      const slashIdx = item.id.indexOf('/');
+      const providerPrefix = slashIdx > 0 ? item.id.slice(0, slashIdx) : '';
+      const shortModelId = slashIdx > 0 ? item.id.slice(slashIdx + 1) : item.id;
+      const ctxBadge = formatContextLabel(item.contextLength);
+      const safeItemName = escapeHtml(item.name || '');
+
       row.innerHTML = `
         <div class="picker-item-info">
-          <span class="picker-item-id">${safeItemId}</span>
-          ${item.name && item.name !== item.id ? `<span class="picker-item-desc">${safeItemName}</span>` : ''}
+          <div class="picker-item-title-row">
+            ${providerPrefix ? `<span class="picker-provider-badge">${escapeHtml(providerPrefix)}</span>` : ''}
+            <span class="picker-item-id">${escapeHtml(shortModelId)}</span>
+            ${item.isFree ? '<span class="picker-free-badge">免费</span>' : ''}
+            ${ctxBadge ? `<span class="picker-ctx-badge">${escapeHtml(ctxBadge)}</span>` : ''}
+          </div>
+          ${item.name && item.name !== item.id ? `<span class="picker-item-desc" title="${safeItemName}">${safeItemName}</span>` : ''}
         </div>
         <button type="button" class="picker-add-btn ${isSelected ? 'added' : ''}">
-          ${isSelected ? '✓ 已添加' : '+ 添加'}
+          ${isSelected ? '✓ 已选' : '+ 添加'}
         </button>
       `;
 
-      const btn = row.querySelector('.picker-add-btn');
-      btn.addEventListener('click', (e) => {
+      const toggleRowSelection = (e) => {
         e.stopPropagation();
         if (selectedModelMap.has(item.id)) {
           selectedModelMap.delete(item.id);
         } else {
-          selectedModelMap.set(item.id, { id: item.id, name: item.name || item.id });
+          selectedModelMap.set(item.id, {
+            id: item.id,
+            name: item.name || item.id,
+            isFree: Boolean(item.isFree),
+            contextLength: Number(item.contextLength) || 0
+          });
         }
         updateSelectedUI();
         renderModelPicker(modalModelName ? modalModelName.value.trim() : '');
-      });
+      };
+
+      row.addEventListener('click', toggleRowSelection);
+      const btn = row.querySelector('.picker-add-btn');
+      if (btn) btn.addEventListener('click', toggleRowSelection);
 
       modalPickerList.appendChild(row);
     });
@@ -923,18 +1061,38 @@ document.addEventListener('DOMContentLoaded', () => {
       const moreTip = document.createElement('div');
       moreTip.style.padding = '8px 12px';
       moreTip.style.fontSize = '11px';
-      moreTip.style.color = '#8e8e93';
+      moreTip.style.color = '#64748b';
       moreTip.style.textAlign = 'center';
       moreTip.style.background = '#f8fafc';
-      moreTip.textContent = `已显示前 ${maxShow} 个模型，在上方搜索框输入关键词可精准过滤全部 ${filtered.length} 个模型`;
+      moreTip.textContent = `已显示前 ${maxShow} 个模型，输入关键词或切换“仅看免费”可精准定位其余模型 (共 ${filtered.length} 个)`;
       modalPickerList.appendChild(moreTip);
     }
+
+    modalPickerList.scrollTop = prevScrollTop;
   }
 
-  // 搜索框输入过滤
+  // 分类标签切换
+  pickerFilterTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      modalPickerFilter = tab.dataset.filter || 'all';
+      syncPickerFilterTabs();
+      renderModelPicker(modalModelName ? modalModelName.value.trim() : '');
+    });
+  });
+
+  // 搜索框输入过滤与一键清空
   if (modalModelName) {
     modalModelName.addEventListener('input', () => {
       renderModelPicker(modalModelName.value.trim());
+    });
+  }
+  if (modalSearchClearBtn) {
+    modalSearchClearBtn.addEventListener('click', () => {
+      if (modalModelName) {
+        modalModelName.value = '';
+        modalModelName.focus();
+      }
+      renderModelPicker('');
     });
   }
 
@@ -946,7 +1104,8 @@ document.addEventListener('DOMContentLoaded', () => {
         alert('请在输入框中输入模型 ID！');
         return;
       }
-      selectedModelMap.set(manualId, { id: manualId, name: manualId });
+      const existing = modalFetchedModels.find(m => m.id === manualId);
+      selectedModelMap.set(manualId, existing || { id: manualId, name: manualId, isFree: false, contextLength: 0 });
       modalModelName.value = '';
       updateSelectedUI();
       renderModelPicker('');
@@ -962,25 +1121,23 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 弹窗模型选择器：一键全选 / 取消全选切换
+  // 弹窗模型选择器：一键全选 / 取消全选切换（仅作用于当前搜索与分类过滤后的集合）
   if (modalToggleSelectAllBtn) {
     modalToggleSelectAllBtn.addEventListener('click', () => {
       if (!modalFetchedModels || modalFetchedModels.length === 0) return;
-      const q = modalModelName ? modalModelName.value.trim().toLowerCase() : '';
-      const targetList = q
-        ? modalFetchedModels.filter(m => (m.id && m.id.toLowerCase().includes(q)) || (m.name && m.name.toLowerCase().includes(q)))
-        : modalFetchedModels;
-
+      const targetList = getFilteredModalModels(modalModelName ? modalModelName.value.trim() : '');
       if (targetList.length === 0) return;
 
       const isAllSelected = targetList.every(m => selectedModelMap.has(m.id));
-
       if (isAllSelected) {
-        // 再次点击：取消全选
         targetList.forEach(m => selectedModelMap.delete(m.id));
       } else {
-        // 点击全选：全量添加当前模型列表
-        targetList.forEach(m => selectedModelMap.set(m.id, { id: m.id, name: m.name || m.id }));
+        targetList.forEach(m => selectedModelMap.set(m.id, {
+          id: m.id,
+          name: m.name || m.id,
+          isFree: Boolean(m.isFree),
+          contextLength: Number(m.contextLength) || 0
+        }));
       }
 
       updateSelectedUI();
@@ -988,54 +1145,57 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 一键测试连接 (消耗 <= 2 tokens 极轻量探测)
+  // 一键测试连接 (消耗 <= 2 tokens 极轻量探测；优先使用已选模型，避免搜索关键词误当模型 ID)
   if (modalTestBtn) {
     modalTestBtn.addEventListener('click', () => {
       const provider = modalProvider ? modalProvider.value : 'custom';
       const apiKey = modalApiKey.value.trim();
-      const endpoint = modalEndpoint.value.trim();
-      let modelName = modalModelName ? modalModelName.value.trim() : '';
+      const rawEndpoint = modalEndpoint.value.trim();
 
-      // 若未输入模型名称，但已勾选模型，优先测试已选模型中的首个
-      if (!modelName && selectedModelMap.size > 0) {
-        modelName = Array.from(selectedModelMap.keys())[0];
-      }
+      let modelName = selectedModelMap.size > 0
+        ? Array.from(selectedModelMap.keys())[0]
+        : (modalModelName ? modalModelName.value.trim() : '');
 
       if (!apiKey && provider !== 'ollama') {
-        modalTestStatus.textContent = '请先输入 API Key 再进行测试';
-        modalTestStatus.className = 'model-status-text error';
+        showModalStatusBanner('error', '请先输入 API Key 再进行测试');
         return;
       }
 
-      if (!endpoint && provider === 'custom') {
-        modalTestStatus.textContent = '自定义服务商请先输入接口地址';
-        modalTestStatus.className = 'model-status-text error';
+      if (!rawEndpoint && provider === 'custom') {
+        showModalStatusBanner('error', '自定义服务商请先输入接口地址');
         return;
+      }
+
+      let normalizedEndpoint = rawEndpoint;
+      if (rawEndpoint) {
+        try {
+          normalizedEndpoint = normalizeChatEndpoint(rawEndpoint);
+        } catch (err) {
+          showModalStatusBanner('error', `✗ ${err.message}`);
+          return;
+        }
       }
 
       modalTestBtn.disabled = true;
-      modalTestStatus.textContent = '正在发送极简探测包 (1 token) 验证连通性与密钥...';
-      modalTestStatus.className = 'model-status-text loading';
+      showModalStatusBanner('loading', `正在测试模型 ${modelName || '(默认)'} 连通性与密钥...`);
 
       chrome.runtime.sendMessage({
         action: 'testModelConnection',
         provider,
         apiKey,
-        endpoint,
+        endpoint: normalizedEndpoint,
         modelName
       }, (response) => {
         modalTestBtn.disabled = false;
         if (chrome.runtime.lastError || !response || !response.success) {
           const errMsg = response?.error || chrome.runtime.lastError?.message || '测试失败';
-          modalTestStatus.textContent = `✗ ${errMsg}`;
-          modalTestStatus.className = 'model-status-text error';
+          showModalStatusBanner('error', `✗ ${errMsg}`);
         } else {
-          modalTestStatus.textContent = `✓ ${response.message || '连接测试通过'}`;
-          modalTestStatus.className = 'model-status-text success';
+          showModalStatusBanner('success', `✓ ${response.message || '连接测试通过'}`);
 
           // 若未选模型且未填模型，自动将测试通过的模型加入已选
           if (selectedModelMap.size === 0 && !modalModelName.value.trim() && response.model) {
-            selectedModelMap.set(response.model, { id: response.model, name: response.model });
+            selectedModelMap.set(response.model, { id: response.model, name: response.model, isFree: false, contextLength: 0 });
             updateSelectedUI();
           }
         }
@@ -1106,7 +1266,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const list = response.models || [];
-      modalFetchedModels = list.map(m => typeof m === 'string' ? { id: m, name: m } : { id: m.id, name: m.name || m.id });
+      modalFetchedModels = list.map(m => typeof m === 'string'
+        ? { id: m, name: m, isFree: false, contextLength: 0 }
+        : {
+          id: m.id,
+          name: m.name || m.id,
+          isFree: Boolean(m.isFree),
+          contextLength: Number(m.contextLength) || 0
+        });
 
       if (modalFetchedModels.length === 0) {
         modalFetchStatus.textContent = '未检索到可用模型，请手动输入模型名称';
@@ -1116,9 +1283,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // 关键原则：海量模型默认一个都不勾选，由用户搜索挑选
       selectedModelMap.clear();
+      modalPickerFilter = 'all';
+      syncPickerFilterTabs();
       updateSelectedUI();
 
-      modalFetchStatus.textContent = `成功获取 ${modalFetchedModels.length} 个模型 (默认未选)，可在下方搜索后点击 [+ 添加]`;
+      const freeCount = modalFetchedModels.filter(m => m.isFree).length;
+      modalFetchStatus.textContent = freeCount > 0
+        ? `成功获取 ${modalFetchedModels.length} 个模型（其中 ${freeCount} 个免费，默认未选）`
+        : `成功获取 ${modalFetchedModels.length} 个模型 (默认未选)，可在下方搜索后点击添加`;
       modalFetchStatus.className = 'model-status-text success';
 
       renderModelPicker('');
@@ -1131,14 +1303,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 保存自定义模型 (支持从已选模型批量入库，或保存单项)
   modalSaveBtn.addEventListener('click', () => {
-    const endpoint = modalEndpoint.value.trim();
+    const rawEndpoint = modalEndpoint.value.trim();
     const apiKey = modalApiKey.value.trim();
     const customAlias = modalCustomAlias.value.trim();
     const providerKey = modalProvider ? modalProvider.value : 'custom';
     const prefix = PROVIDER_TEMPLATES[providerKey]?.aliasPrefix || '自定义';
 
-    if (!endpoint) {
-      alert('请填写完整的接口地址 (Endpoint)！');
+    if (!rawEndpoint) {
+      showModalStatusBanner('error', '请填写完整的接口地址 (Endpoint)！');
+      return;
+    }
+
+    let endpoint;
+    try {
+      endpoint = normalizeChatEndpoint(rawEndpoint);
+    } catch (err) {
+      showModalStatusBanner('error', err.message);
       return;
     }
 
@@ -1194,7 +1374,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 情况 C：既没有选模型，也没有在输入框输入模型
-    alert('请在模型列表中点击【+ 添加】至少选择一个模型，或直接在输入框中输入模型 ID！');
+    showModalStatusBanner('error', '请在模型列表中点击【+ 添加】至少选择一个模型，或直接在输入框中输入模型 ID！');
   });
 
   // 6. 本地文献存储空间管理逻辑 (IndexedDB)

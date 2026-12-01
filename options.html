@@ -504,9 +504,12 @@
   <!-- Add Custom Model Modal -->
   <div id="custom-model-modal" class="modal-container hidden">
     <div class="modal-overlay" id="custom-modal-overlay"></div>
-    <div class="modal-box" style="width: 480px; max-width: 95%;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="margin: 0; font-size: 17px; font-weight: 600;">添加自定义模型</h3>
+    <div class="modal-box" style="width: 540px; max-width: 94vw;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+        <div>
+          <h3 style="margin: 0; font-size: 17px; font-weight: 600;">添加自定义模型</h3>
+          <p style="margin: 3px 0 0; font-size: 12px; color: #8e8e93;">接入任意 OpenAI 兼容网关或聚合路由，支持自动补全对话路径</p>
+        </div>
         <button id="close-custom-modal-btn" class="modal-close-btn" title="关闭">✕</button>
       </div>
 
@@ -516,6 +519,7 @@
           <option value="deepseek">DeepSeek (官方推荐 - deepseek-chat / reasoner)</option>
           <option value="gemini">Google Gemini (官方免费额度 - gemini-2.5-flash)</option>
           <option value="openrouter">OpenRouter (全模型聚合/多免费模型)</option>
+          <option value="orcarouter">OrcaRouter (聚合路由 / 200+ 模型)</option>
           <option value="openai">OpenAI (官方 / 代理)</option>
           <option value="siliconflow">硅基流动 (SiliconFlow)</option>
           <option value="groq">Groq (极速推理引擎)</option>
@@ -528,12 +532,13 @@
       <div style="display: flex; flex-direction: column; gap: 6px;">
         <span style="font-size: 13px; font-weight: 500; color: #3a3a3c;">接口地址 (Chat Endpoint)</span>
         <input type="text" id="modal-endpoint" placeholder="https://api.deepseek.com/chat/completions" class="ios-input">
+        <div id="modal-endpoint-hint" class="modal-field-hint hidden"></div>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 6px;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <span style="font-size: 13px; font-weight: 500; color: #3a3a3c;">API Key</span>
-          <button type="button" id="modal-fetch-models-btn" class="fetch-models-btn" style="padding: 2px 10px; font-size: 11.5px;">获取受支持模型</button>
+          <button type="button" id="modal-fetch-models-btn" class="fetch-models-btn" style="padding: 4px 12px; font-size: 12px;">获取受支持模型</button>
         </div>
         <div style="position: relative; width: 100%;">
           <input type="password" id="modal-api-key" placeholder="输入 API Key" class="ios-input" style="padding-right: 40px; width: 100%; box-sizing: border-box;">
@@ -545,10 +550,10 @@
       </div>
 
       <!-- 模型选择与添加区域 (支持搜索过滤后一键勾选添加，默认0勾选) -->
-      <div style="display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: flex; flex-direction: column; gap: 8px;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <span style="font-size: 13px; font-weight: 500; color: #3a3a3c;">选择模型 (Model ID)</span>
-          <span id="modal-selected-count-badge" style="font-size: 11px; color: #007AFF; font-weight: 600;">已选 0 个</span>
+          <span id="modal-selected-count-badge" style="font-size: 11.5px; color: #007AFF; font-weight: 600;">已选 0 个</span>
         </div>
 
         <!-- 已选模型标签展示区 (默认无模型时不占位) -->
@@ -556,14 +561,23 @@
 
         <!-- 搜索与手动添加输入行 -->
         <div style="display: flex; gap: 6px;">
-          <input type="text" id="modal-model-name" placeholder="搜索可用模型，或输入自定义 ID..." class="ios-input" style="flex: 1;" autocomplete="off">
+          <div class="modal-search-input-wrap">
+            <svg class="modal-search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input type="text" id="modal-model-name" placeholder="搜索可用模型，或输入自定义 ID..." class="ios-input modal-search-input" autocomplete="off">
+            <button type="button" id="modal-search-clear-btn" class="modal-search-clear hidden" title="清空搜索">✕</button>
+          </div>
           <button type="button" id="modal-manual-add-model-btn" class="ios-button secondary-btn" style="padding: 0 14px; font-size: 12.5px; white-space: nowrap;">+ 添加</button>
         </div>
 
         <!-- 模型选择面板 (默认收起，获取模型后展开，默认一个都不选) -->
         <div id="modal-model-picker" class="modal-model-picker hidden">
+          <div class="modal-picker-tabs">
+            <button type="button" class="picker-filter-tab active" data-filter="all">全部 <span id="picker-count-all" class="picker-tab-count">0</span></button>
+            <button type="button" class="picker-filter-tab hidden" data-filter="free" id="picker-tab-free">仅看免费 <span id="picker-count-free" class="picker-tab-count">0</span></button>
+            <button type="button" class="picker-filter-tab" data-filter="selected">已选 <span id="picker-count-selected" class="picker-tab-count">0</span></button>
+          </div>
           <div class="modal-picker-header">
-            <span id="modal-picker-summary">可用模型列表 (点击模型右侧“+ 添加”)</span>
+            <span id="modal-picker-summary">可用模型列表 (点击整行即可勾选)</span>
             <div style="display: flex; align-items: center; gap: 8px;">
               <button type="button" id="modal-toggle-select-all-btn" class="picker-select-all-btn" title="全选 / 取消全选">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
@@ -581,14 +595,14 @@
         <input type="text" id="modal-custom-alias" placeholder="例如: DeepSeek - V3 (选填，多选时自动按前缀生成)" class="ios-input">
       </div>
 
-      <div style="display: flex; gap: 10px; margin-top: 8px;">
-        <button type="button" id="modal-test-btn" class="modal-btn secondary" style="flex: 1; padding: 12px; border-radius: 12px; font-weight: 600; cursor: pointer; border: 1px solid #d1d5db; background: #f3f4f6; color: #374151; display: flex; align-items: center; justify-content: center; gap: 6px;">
+      <div style="display: flex; gap: 10px; margin-top: 6px;">
+        <button type="button" id="modal-test-btn" class="modal-btn secondary" style="flex: 1; padding: 11px; border-radius: 12px; font-weight: 600; cursor: pointer; border: 1px solid #d1d5db; background: #f8fafc; color: #374151; display: flex; align-items: center; justify-content: center; gap: 6px;">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
           <span>测试连接</span>
         </button>
-        <button id="modal-save-btn" class="modal-btn primary" style="flex: 2; padding: 12px; border-radius: 12px; font-weight: 600; cursor: pointer; border: none; color: white; background: linear-gradient(135deg, #0A84FF, #5E5CE6);">保存并添加模型</button>
+        <button id="modal-save-btn" class="modal-btn primary" style="flex: 2; padding: 11px; border-radius: 12px; font-weight: 600; cursor: pointer; border: none; color: white; background: linear-gradient(135deg, #0A84FF, #5E5CE6);">保存并添加模型</button>
       </div>
-      <div id="modal-test-status" class="model-status-text" style="min-height: 18px; margin-top: 4px; font-size: 12px; text-align: center;"></div>
+      <div id="modal-test-status" class="modal-status-banner hidden"></div>
     </div>
   </div>
 

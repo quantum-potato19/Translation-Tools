@@ -81,6 +81,64 @@ export function isGlmFreeModel(modelId) {
   return GLM_FREE_MODEL_SET.has(baseId);
 }
 
+function parseEndpointUrl(rawEndpoint, protocolErrMsg) {
+  const raw = String(rawEndpoint || '').trim();
+  if (!raw) return null;
+  if (raw.includes('://') && !/^https?:\/\//i.test(raw)) {
+    throw new Error(protocolErrMsg);
+  }
+  const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  let u;
+  try {
+    u = new URL(withProto);
+  } catch (e) {
+    throw new Error('接口地址格式无效，请检查完整域名与路径');
+  }
+  if (!u.hostname || (!u.hostname.includes('.') && u.hostname !== 'localhost' && !u.hostname.startsWith('['))) {
+    throw new Error('接口地址格式无效，请检查完整域名与路径');
+  }
+  return u;
+}
+
+export function normalizeChatEndpoint(rawEndpoint) {
+  const u = parseEndpointUrl(
+    rawEndpoint,
+    '接口地址协议格式有误，请以 https:// 或 http:// 开头（请检查是否漏写字母 h）'
+  );
+  if (!u) return '';
+  const p = u.pathname.replace(/\/+$/, '');
+  if (!p) {
+    u.pathname = '/v1/chat/completions';
+  } else if (/\/(?:v\d+(?:beta)?|openai|api\/v\d+)$/i.test(p)) {
+    u.pathname = `${p}/chat/completions`;
+  } else if (p.endsWith('/chat/completions')) {
+    u.pathname = p;
+  }
+  return u.toString();
+}
+
+export function deriveModelsUrl(rawEndpoint, fallbackUrl = '') {
+  const trimmed = String(rawEndpoint || '').trim();
+  if (!trimmed) return fallbackUrl || '';
+  const u = parseEndpointUrl(
+    trimmed,
+    '接口地址协议格式有误，请以 https:// 或 http:// 开头'
+  );
+  const p = u.pathname.replace(/\/+$/, '');
+  if (!p) {
+    u.pathname = '/v1/models';
+  } else if (p.endsWith('/chat/completions')) {
+    u.pathname = p.replace(/\/chat\/completions$/, '/models');
+  } else if (p.endsWith('/completions')) {
+    u.pathname = p.replace(/\/completions$/, '/models');
+  } else if (p.endsWith('/messages')) {
+    u.pathname = p.replace(/\/messages$/, '/models');
+  } else if (!p.includes('/models')) {
+    u.pathname = `${p}/models`;
+  }
+  return u.toString();
+}
+
 // 内置 AI 模型默认清单
 export const AI_MODELS = {
   glm: ['glm-4-flash', 'glm-4.5-flash', 'glm-4.7-flash', 'glm-4.6v-flash'],
